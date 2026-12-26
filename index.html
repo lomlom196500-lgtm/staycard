@@ -100,6 +100,8 @@ html[lang="ja"]{--font:'Plus Jakarta Sans','Noto Sans JP',ui-sans-serif,system-u
 .eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--brand)}
 .intro h1{margin:0 0 10px;font-size:clamp(28px,2.5vw,36px);line-height:1.14;letter-spacing:-.032em;font-weight:800}
 .intro p{margin:0;font-size:15px;line-height:1.62;color:var(--ink-2);max-width:56ch}
+html[lang="ko"] .intro h1,html[lang="ko"] .intro p{word-break:keep-all}
+html[lang="ja"] .intro h1,html[lang="ja"] .intro p{word-break:auto-phrase}
 
 .form{display:flex;flex-direction:column;gap:18px}
 .sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px 24px;box-shadow:var(--shadow-1)}
@@ -178,13 +180,15 @@ select.in{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xml
 .pro-chip:hover{border-color:var(--brand);color:var(--brand-2);background:var(--brand-soft)}
 .pro-chip .ic{width:14px;height:14px;color:var(--brand)}
 .pro-chip-text{min-width:0;overflow-wrap:anywhere}
-.pro-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px 18px;border-radius:18px;border:1px solid #C9DDD2;background:linear-gradient(135deg,#F2F9F5 0%,#FFFFFF 62%);box-shadow:var(--shadow-1)}
-.pro-badge{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em}
-.pro-copy{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:3px}
-.pro-copy strong{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
-.pro-copy span{font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
-.pro-copy .pro-note{font-size:11.5px;color:var(--ink-3)}
-.pro-cta{flex:none;white-space:nowrap;background:var(--brand);color:#fff;box-shadow:0 10px 20px -10px rgba(23,97,74,.65),inset 0 1px 0 rgba(255,255,255,.16)}
+.pro-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"badge title cta" "list list list" "note note note";align-items:center;gap:9px 10px;margin-top:18px;padding:16px 18px;border-radius:18px;border:1px solid #C9DDD2;background:linear-gradient(135deg,#F2F9F5 0%,#FFFFFF 62%);box-shadow:var(--shadow-1)}
+.pro-badge{grid-area:badge;justify-self:start;display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:7px;background:var(--brand);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em}
+.pro-title{grid-area:title;min-width:0;font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.pro-list{grid-area:list;list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pro-list li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+.pro-list .ic{width:13px;height:13px;margin-top:3px;color:var(--brand);stroke-width:2.9}
+.pro-list li span{min-width:0}
+.pro-note{grid-area:note;font-size:11.5px;line-height:1.5;color:var(--ink-3);overflow-wrap:anywhere}
+.pro-cta{grid-area:cta;white-space:nowrap;background:var(--brand);color:#fff;box-shadow:0 10px 20px -10px rgba(23,97,74,.65),inset 0 1px 0 rgba(255,255,255,.16)}
 .pro-cta:hover{background:var(--brand-2)}
 .pro-cta .ic{width:14px;height:14px}
 
@@ -428,8 +432,10 @@ body.modal-open{overflow:hidden}
 }
 
 @media (max-width:560px){
-  .pro-card{padding:15px 15px 16px}
-  .pro-cta{flex:1 1 100%}
+  .pro-card{padding:15px 15px 16px;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"badge title" "list list" "note note" "cta cta"}
+  .pro-cta{width:100%;margin-top:4px}
+  .pro-chip{align-items:flex-start}
+  .pro-chip .ic{margin-top:2px}
 }
 
 @media (max-width:420px){
@@ -524,9 +530,9 @@ body.modal-open{overflow:hidden}
       <div class="editor-inner">
         <div class="intro">
           <span class="eyebrow" data-i18n="intro.eyebrow">StayCard editor</span>
-          <h1 data-i18n="intro.title">Turn your stay into a link guests love.</h1>
-          <p data-i18n="intro.sub">Fill in the details — the guest card updates live. No app, no login for your guests.</p>
-          <a class="pro-chip" href="https://ravenous166.gumroad.com/l/bxwdtc" target="_blank" rel="noopener noreferrer"><span class="pro-chip-text" data-i18n="pro.chip">Pro · $15 — Remove badge &amp; done-for-you setup</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <h1 data-i18n="intro.title">Stop answering “What’s the Wi-Fi?” at midnight.</h1>
+          <p data-i18n="intro.sub">Guests fumble door codes and miss house rules in long messages. Give them one link with tap-to-copy access, maps &amp; Wi-Fi — before a confused check-in costs you a review.</p>
+          <a class="pro-chip" href="https://ravenous166.gumroad.com/l/bxwdtc" target="_blank" rel="noopener noreferrer"><span class="pro-chip-text" data-i18n="pro.chip">Tired of setup? Get Pro ($15) — badge removed &amp; done for you</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
 
         <form id="form" class="form" novalidate autocomplete="off">
@@ -682,11 +688,13 @@ body.modal-open{overflow:hidden}
 
         <aside class="pro-card" id="proCard" aria-label="StayCard Pro upgrade" data-i18n-aria="pro.card.aria">
           <span class="pro-badge" aria-hidden="true">PRO</span>
-          <div class="pro-copy">
-            <strong data-i18n="pro.card.title">StayCard Pro · $15</strong>
-            <span data-i18n="pro.card.sub">Remove the “Made with StayCard” badge and get a done-for-you check-in card setup — door code, Wi-Fi, local tips and a printable A4 QR poster — delivered within 24h.</span>
-            <span class="pro-note" data-i18n="pro.card.note">One-time payment · Secure checkout on Gumroad</span>
-          </div>
+          <strong class="pro-title" data-i18n="pro.card.title">StayCard Pro · $15</strong>
+          <ul class="pro-list">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pro.card.b1">Remove the “Made with StayCard” badge — done for you</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pro.card.b2">Done-for-you setup from your listing details (door code, Wi-Fi, local tips)</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="pro.card.b3">Print-ready A4 QR poster delivered within 24h</span></li>
+          </ul>
+          <span class="pro-note" data-i18n="pro.card.note">One-time payment · No subscription · Secure checkout on Gumroad</span>
           <a class="btn pro-cta" href="https://ravenous166.gumroad.com/l/bxwdtc" target="_blank" rel="noopener noreferrer"><span data-i18n="pro.card.cta">Get Pro — $15</span><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a>
         </aside>
       </div>
@@ -810,8 +818,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'action.add': 'Add', 'action.close': 'Close', 'action.printPoster': 'Print poster', 'action.remove': 'Remove',
       'tab.edit': 'Edit', 'tab.preview': 'Preview',
       'intro.eyebrow': 'StayCard editor',
-      'intro.title': 'Turn your stay into a link guests love.',
-      'intro.sub': 'Fill in the details — the guest card updates live. No app, no login for your guests.',
+      'intro.title': 'Stop answering “What’s the Wi-Fi?” at midnight.',
+      'intro.sub': 'Guests fumble door codes and miss house rules in long messages. Give them one link with tap-to-copy access, maps & Wi-Fi — before a confused check-in costs you a review.',
       'sec.property.title': 'The stay', 'sec.property.sub': 'What guests see first',
       'f.name': 'Property name', 'f.namePh': 'e.g. The Seabreeze Loft',
       'f.welcome': 'Welcome line', 'f.welcomePh': 'e.g. So glad you’re here — make yourself at home.',
@@ -836,11 +844,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+1 310 555 0142', 'f.hostWhatsappHint': 'Leave blank if it’s the same as your phone',
       'f.hostKakao': 'KakaoTalk ID', 'f.hostKakaoPh': 'Optional — for Korean guests',
       'editor.autosave': 'Changes are saved automatically in this browser.',
-      'pro.chip': 'Pro · $15 — Remove badge & done-for-you setup',
+      'pro.chip': 'Tired of setup? Get Pro ($15) — badge removed & done for you',
       'pro.card.aria': 'StayCard Pro upgrade',
       'pro.card.title': 'StayCard Pro · $15',
-      'pro.card.sub': 'Remove the “Made with StayCard” badge and get a done-for-you check-in card setup — door code, Wi-Fi, local tips and a printable A4 QR poster — delivered within 24h.',
-      'pro.card.note': 'One-time payment · Secure checkout on Gumroad',
+      'pro.card.b1': 'Remove the “Made with StayCard” badge — done for you',
+      'pro.card.b2': 'Done-for-you setup from your listing details (door code, Wi-Fi, local tips)',
+      'pro.card.b3': 'Print-ready A4 QR poster delivered within 24h',
+      'pro.card.note': 'One-time payment · No subscription · Secure checkout on Gumroad',
       'pro.card.cta': 'Get Pro — $15',
       'stage.live': 'Live preview',
       'snack.ready': 'Guest link ready', 'snack.copied': 'Guest link copied — ready to send', 'snack.open': 'Open guest view', 'snack.copy': 'Copy',
@@ -864,8 +874,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'action.add': '추가', 'action.close': '닫기', 'action.printPoster': '포스터 인쇄', 'action.remove': '삭제',
       'tab.edit': '편집', 'tab.preview': '미리보기',
       'intro.eyebrow': 'StayCard 에디터',
-      'intro.title': '숙소 안내를, 게스트가 반하는 링크 하나로.',
-      'intro.sub': '왼쪽에서 내용을 채우면 오른쪽 게스트 카드가 실시간으로 바뀝니다. 게스트는 앱 설치나 로그인 없이 링크만 열면 돼요.',
+      'intro.title': '밤 11시에 ‘비번 뭐예요?’ 답장 그만.',
+      'intro.sub': '긴 체크인 문자는 게스트가 안 읽어요. 도어락·Wi-Fi·지도·규칙을 한 장의 링크로 — 체크인 실수로 별점 깎이기 전에 미리 챙기세요.',
       'sec.property.title': '숙소 기본 정보', 'sec.property.sub': '게스트가 가장 먼저 보는 내용',
       'f.name': '숙소명', 'f.namePh': '예: 씨브리즈 로프트',
       'f.welcome': '한 줄 환영 인사', 'f.welcomePh': '예: 오신 걸 환영해요. 편하게 쉬다 가세요.',
@@ -890,11 +900,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+82 10 5550 0142', 'f.hostWhatsappHint': '전화번호와 같으면 비워 두세요',
       'f.hostKakao': '카카오톡 ID', 'f.hostKakaoPh': '선택 — 한국 게스트용',
       'editor.autosave': '변경 사항은 이 브라우저에 자동 저장됩니다.',
-      'pro.chip': 'Pro · $15 — 로고 제거 + 24시간 맞춤 세팅',
+      'pro.chip': '세팅이 귀찮다면? Pro($15) — 배지 제거 & 맞춤 세팅 대행',
       'pro.card.aria': 'StayCard Pro 업그레이드',
       'pro.card.title': 'StayCard Pro · $15',
-      'pro.card.sub': '‘Made with StayCard’ 배지를 없애고, 체크인 카드 맞춤 세팅(출입 비밀번호·Wi-Fi·추천 스팟·인쇄용 A4 QR 포스터)을 24시간 안에 대신 만들어 드려요.',
-      'pro.card.note': '1회 결제 · Gumroad 보안 결제',
+      'pro.card.b1': '“Made with StayCard” 배지 제거 — 대신 처리해 드려요',
+      'pro.card.b2': '숙소 정보만 보내 주시면 24시간 내 맞춤 세팅',
+      'pro.card.b3': '벽 부착용 A4 QR 포스터까지 완성 납품',
+      'pro.card.note': '일회성 결제 · 구독 없음 · Gumroad 안전 결제',
       'pro.card.cta': 'Pro 구매 — $15',
       'stage.live': '실시간 미리보기',
       'snack.ready': '게스트 링크 생성 완료', 'snack.copied': '게스트 링크 복사 완료 — 이제 보내세요', 'snack.open': '게스트 화면 열기', 'snack.copy': '복사',
@@ -918,8 +930,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'action.add': '追加', 'action.close': '閉じる', 'action.printPoster': 'ポスターを印刷', 'action.remove': '削除',
       'tab.edit': '編集', 'tab.preview': 'プレビュー',
       'intro.eyebrow': 'StayCard エディター',
-      'intro.title': '宿泊案内を、ゲストに喜ばれるリンク1つに。',
-      'intro.sub': '左の項目を入力すると、右のゲストカードがリアルタイムで更新されます。ゲストはアプリもログインも不要です。',
+      'intro.title': '深夜の「Wi-Fiどれ？」に、もう返信しない。',
+      'intro.sub': '長いチェックインメッセージは読み飛ばされがち。ドアの暗証番号・Wi-Fi・地図・ハウスルールを1つのリンクにまとめて、チェックインのつまずきで評価を落とされる前に。',
       'sec.property.title': '宿泊先の基本情報', 'sec.property.sub': 'ゲストが最初に見る情報',
       'f.name': '宿泊先名', 'f.namePh': '例：シーブリーズ・ロフト',
       'f.welcome': 'ウェルカムメッセージ', 'f.welcomePh': '例：ご到着ありがとうございます。どうぞおくつろぎください。',
@@ -944,11 +956,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+81 90 5550 0142', 'f.hostWhatsappHint': '電話番号と同じなら空欄でOK',
       'f.hostKakao': 'KakaoTalk ID', 'f.hostKakaoPh': '任意 — 韓国のゲスト向け',
       'editor.autosave': '変更はこのブラウザに自動保存されます。',
-      'pro.chip': 'Pro · $15 — ロゴ削除＆代行セットアップ',
+      'pro.chip': 'セットアップが面倒なら Pro（$15）— バッジ削除＆代行セットアップ',
       'pro.card.aria': 'StayCard Pro アップグレード',
       'pro.card.title': 'StayCard Pro · $15',
-      'pro.card.sub': '「Made with StayCard」バッジの削除に加え、チェックインカードのセットアップ（暗証番号・Wi-Fi・おすすめスポット・印刷用A4 QRポスター）を24時間以内に代行します。',
-      'pro.card.note': '買い切り · Gumroad で安全決済',
+      'pro.card.b1': '「Made with StayCard」バッジを削除 — こちらで対応します',
+      'pro.card.b2': '宿泊先の情報を送るだけで、暗証番号・Wi-Fi・おすすめスポットを代わりにセットアップ',
+      'pro.card.b3': '印刷してすぐ貼れるA4 QRポスターも24時間以内にお届け',
+      'pro.card.note': '買い切り · サブスクなし · Gumroad で安全決済',
       'pro.card.cta': 'Pro を購入 — $15',
       'stage.live': 'ライブプレビュー',
       'snack.ready': 'ゲストリンクを作成しました', 'snack.copied': 'ゲストリンクをコピーしました — 送信できます', 'snack.open': 'ゲスト画面を開く', 'snack.copy': 'コピー',
