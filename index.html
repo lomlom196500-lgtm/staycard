@@ -1,0 +1,1802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StayCard — Digital check-in cards for Airbnb &amp; short-stay hosts</title>
+<meta name="description" content="StayCard turns your stay into one link: check-in times, door code, Wi-Fi, house rules and local tips. Free, no app, no login for guests.">
+<meta name="theme-color" content="#17614A">
+<meta property="og:title" content="StayCard — Your stay, one link">
+<meta property="og:description" content="Digital check-in cards for Airbnb &amp; short-stay hosts. Door code, Wi-Fi, house rules and local tips in one mobile page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2317614A'/%3E%3Cpath d='M8.6 22V13.2L16 8l7.4 5.2V22' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='13.1' y='15.6' width='5.8' height='6' rx='1.8' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   StayCard — Digital check-in cards for short-stay hosts
+   Single-file MVP · no build step · no backend
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;min-height:100vh}
+[hidden]{display:none !important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+img{max-width:100%}
+::selection{background:rgba(23,97,74,.18)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+:root{
+  --bg:#F4F1EB;
+  --ink:#15211C;
+  --ink-2:#49584F;
+  --ink-3:#7B8981;
+  --line:#E6E0D5;
+  --line-2:#D8D1C4;
+  --field:#FBFAF7;
+  --brand:#17614A;
+  --brand-2:#0F4A38;
+  --brand-soft:#E4F1EA;
+  --accent:#12365B;
+  --accent-ink:#0C2743;
+  --accent-soft:#E7EEF6;
+  --accent-line:#C3D5E8;
+  --tint:#E7EEF5;
+  --hero-from:#0A2138;
+  --hero-to:#2D608F;
+  --topbar-h:68px;
+  --radius:20px;
+  --shadow-1:0 1px 2px rgba(21,33,28,.05);
+  --shadow-2:0 14px 34px -18px rgba(21,33,28,.28),0 3px 10px rgba(21,33,28,.05);
+  --font:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans KR','Noto Sans JP',sans-serif;
+  --font-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Plus Jakarta Sans',monospace;
+}
+html[lang="ko"]{--font:'Plus Jakarta Sans','Noto Sans KR',ui-sans-serif,system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+html[lang="ja"]{--font:'Plus Jakarta Sans','Noto Sans JP',ui-sans-serif,system-ui,-apple-system,'Hiragino Sans','Yu Gothic',sans-serif}
+
+/* ---------- Icons ---------- */
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:middle;flex:none}
+.ic-logo{stroke:none;fill:none}
+.ic-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 15px;border-radius:12px;border:1px solid transparent;font-size:13.5px;font-weight:700;letter-spacing:-.005em;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,transform .06s,box-shadow .15s;user-select:none}
+.btn .ic{width:16px;height:16px}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 10px 20px -10px rgba(23,97,74,.65),inset 0 1px 0 rgba(255,255,255,.16)}
+.btn-primary:hover{background:var(--brand-2)}
+.btn-secondary{background:#fff;border-color:var(--line-2);color:var(--ink);box-shadow:var(--shadow-1)}
+.btn-secondary:hover{border-color:#C2BAAB;background:#FDFCF9}
+.btn-ghost{background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:rgba(21,33,28,.06);color:var(--ink)}
+.btn-sm{height:34px;padding:0 12px;border-radius:10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--ink-2);padding:0}
+.icon-btn:hover{background:rgba(21,33,28,.07);color:var(--ink)}
+.icon-btn .ic{width:18px;height:18px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;background:rgba(250,248,244,.88);backdrop-filter:saturate(1.2) blur(14px);-webkit-backdrop-filter:saturate(1.2) blur(14px);border-bottom:1px solid rgba(21,33,28,.07)}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:20px;letter-spacing:-.025em;flex:none}
+.brand-mark{display:grid;place-items:center;color:var(--brand)}
+.brand-mark .ic{width:34px;height:34px}
+.brand-name b{font-weight:800;color:var(--brand)}
+.topbar-right{display:flex;align-items:center;gap:8px;min-width:0}
+.lang-switch{display:inline-flex;padding:3px;border-radius:999px;background:#ECE8DF;gap:2px;flex:none}
+.lang-switch button{border:0;background:transparent;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.2;letter-spacing:.01em;transition:background .15s,color .15s}
+.lang-switch button:hover{color:var(--ink)}
+.lang-switch button.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.lang-short{display:none}
+.topbar .sep{width:1px;height:24px;background:rgba(21,33,28,.1);margin:0 2px;flex:none}
+
+/* ---------- Layout ---------- */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 600px;align-items:start;min-height:calc(100vh - var(--topbar-h))}
+.editor{min-width:0;padding:38px 28px 120px}
+.editor-inner{max-width:640px;margin:0 auto}
+.intro{margin-bottom:26px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase;margin-bottom:12px}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--brand)}
+.intro h1{margin:0 0 10px;font-size:clamp(28px,2.5vw,36px);line-height:1.14;letter-spacing:-.032em;font-weight:800}
+.intro p{margin:0;font-size:15px;line-height:1.62;color:var(--ink-2);max-width:56ch}
+
+.form{display:flex;flex-direction:column;gap:18px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px 24px;box-shadow:var(--shadow-1)}
+.sec-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.sec-num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--brand-soft);color:var(--brand-2);font-size:11.5px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sec-head h2{margin:1px 0 3px;font-size:17px;font-weight:800;letter-spacing:-.015em}
+.sec-head p{margin:0;font-size:13px;color:var(--ink-3);line-height:1.45}
+.fields{display:flex;flex-direction:column;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field label,.field .label{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:6px;line-height:1.3}
+.opt{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink-3);background:#F0EDE6;border-radius:999px;padding:2px 7px;letter-spacing:.02em}
+.hint{margin:0;font-size:12px;color:var(--ink-3);line-height:1.45}
+.in{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--field);font-size:14.5px;font-weight:500;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s;appearance:none;-webkit-appearance:none}
+.in::placeholder{color:#A3AFA8;font-weight:400}
+.in:hover{border-color:#C5BDAE}
+.in:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(23,97,74,.13)}
+select.in{padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2349584F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:16px}
+
+/* theme swatches */
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.theme-card{position:relative;display:flex;flex-direction:column;gap:8px;padding:8px 8px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:border-color .15s,box-shadow .15s,transform .1s}
+.theme-card:hover{border-color:#C5BDAE}
+.theme-card.is-active{border-color:var(--brand);box-shadow:0 0 0 3px rgba(23,97,74,.14)}
+.theme-prev{height:46px;border-radius:9px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:6px}
+.theme-prev::after{content:"";flex:1;height:13px;border-radius:4px;background:rgba(255,255,255,.92)}
+.theme-name{font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.25;padding:0 2px;overflow-wrap:anywhere}
+.theme-check{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;display:none;place-items:center}
+.theme-check .ic{width:12px;height:12px;stroke-width:2.8}
+.theme-card.is-active .theme-check{display:grid}
+
+/* map preview */
+.map-preview{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;background:var(--brand-soft);border:1px dashed #B9D7C8;min-width:0}
+.map-preview > .ic{color:var(--brand);width:18px;height:18px}
+.map-body{min-width:0;display:flex;flex-direction:column;gap:1px;flex:1}
+.map-k{font-size:10.5px;font-weight:800;color:var(--brand-2);letter-spacing:.08em;text-transform:uppercase}
+.map-url{font-size:12.5px;font-weight:600;color:var(--brand-2);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.map-url:hover{text-decoration:underline}
+.map-empty{font-size:12.5px;color:var(--ink-2)}
+
+/* rules */
+.rules-box{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips:empty{display:none}
+.rule-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand-2);font-size:13px;font-weight:600;line-height:1.35;max-width:100%}
+.rule-chip > span{overflow-wrap:anywhere}
+.rule-chip .chip-x{display:grid;place-items:center;width:22px;height:22px;border:0;background:rgba(23,97,74,.1);border-radius:50%;color:var(--brand-2);padding:0;flex:none}
+.rule-chip .chip-x:hover{background:rgba(23,97,74,.24)}
+.rule-chip .chip-x .ic{width:12px;height:12px;stroke-width:2.6}
+.addrow{display:flex;gap:8px}
+.addrow .in{flex:1;min-width:0}
+.count{font-size:11.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;flex:none;align-self:center}
+.sec-sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* spots */
+.spot-list{display:flex;flex-direction:column;gap:10px}
+.spot-list:empty{display:none}
+.spot-card{border:1px solid var(--line);border-radius:14px;padding:10px;background:#FCFBF8;display:flex;flex-direction:column;gap:8px}
+.spot-top{display:flex;align-items:center;gap:8px}
+.spot-cat-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.spot-ic{flex:none;width:32px;height:32px;border-radius:9px;background:var(--brand-soft);color:var(--brand-2);display:grid;place-items:center}
+.spot-ic .ic{width:16px;height:16px}
+.spot-cat{height:34px;font-size:12.5px;font-weight:700;border-radius:9px;border:1px solid var(--line-2);background-color:#fff;padding:0 30px 0 10px;appearance:none;-webkit-appearance:none;max-width:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2349584F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}
+.spot-name,.spot-note{height:40px;border-radius:10px;border:1px solid var(--line-2);background:#fff;padding:0 12px;font-size:13.5px;width:100%}
+.spot-note{font-size:13px;color:var(--ink-2)}
+.spot-remove{width:32px;height:32px;flex:none}
+.spot-remove:hover{background:#FDECE7;color:#B4472B}
+.add-spot{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 14px;border-radius:11px;border:1.5px dashed var(--line-2);background:transparent;font-size:13px;font-weight:700;color:var(--ink-2);transition:border-color .15s,color .15s,background .15s}
+.add-spot:hover:not(:disabled){border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.add-spot .ic{width:15px;height:15px}
+.autosave{display:flex;align-items:center;justify-content:center;gap:7px;margin:22px 0 0;font-size:12.5px;color:var(--ink-3)}
+.autosave .ic{width:14px;height:14px;color:var(--brand)}
+
+/* ---------- Stage / phone ---------- */
+.stage{position:sticky;top:var(--topbar-h);height:calc(100vh - var(--topbar-h));min-height:620px;display:flex;flex-direction:column;align-items:center;padding:24px 24px 20px;background:radial-gradient(120% 70% at 80% 0%,#ffffff 0%,rgba(255,255,255,0) 55%),linear-gradient(165deg,var(--tint) 0%,#F7F5F0 82%);border-left:1px solid rgba(21,33,28,.06);overflow:hidden;transition:background .4s}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(21,33,28,.09) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 72%);mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 72%);pointer-events:none}
+.stage-head{position:relative;z-index:1;width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.stage-live{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.stage-dot{width:7px;height:7px;border-radius:50%;background:#2FA36B;box-shadow:0 0 0 4px rgba(47,163,107,.2)}
+.stage-lang{font-size:12px;font-weight:700;color:var(--ink-2);background:rgba(255,255,255,.72);border:1px solid rgba(21,33,28,.08);border-radius:999px;padding:5px 11px;backdrop-filter:blur(6px)}
+.phone{position:relative;z-index:1;width:370px;max-width:100%;height:min(804px,calc(100vh - var(--topbar-h) - 106px));background:#0E1311;border-radius:54px;padding:11px;flex:none;box-shadow:0 0 0 1px #2C332F,inset 0 0 0 1.5px rgba(255,255,255,.06),0 50px 80px -36px rgba(10,25,20,.55),0 24px 40px -28px rgba(10,25,20,.35)}
+.phone-screen{position:relative;height:100%;border-radius:44px;overflow:hidden;background:#F6F4EF}
+.phone-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.phone-scroll::-webkit-scrollbar{display:none}
+.phone-island{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:99px;background:#0A0D0C;z-index:8}
+
+/* ---------- Guest card (shared by phone preview + guest link) ---------- */
+.guest-card{background:#F6F4EF;color:var(--ink);display:flex;flex-direction:column;min-height:100%;font-family:var(--font)}
+.gc-hero{position:relative;overflow:hidden;min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:26px 22px 24px;color:#fff;background:linear-gradient(148deg,var(--hero-from) 0%,var(--hero-to) 100%);isolation:isolate}
+.phone .gc-hero{padding-top:58px;min-height:318px}
+.gc-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.gc-hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,13,11,.44) 0%,rgba(5,13,11,.06) 32%,rgba(5,13,11,.16) 50%,rgba(5,13,11,.8) 100%)}
+.gc-hero.no-photo::before{content:"";position:absolute;z-index:-2;width:260px;height:260px;border-radius:50%;right:-90px;top:-70px;background:radial-gradient(circle,rgba(255,255,255,.2),rgba(255,255,255,0) 70%)}
+.gc-hero.no-photo::after{content:"";position:absolute;z-index:-2;width:300px;height:300px;border-radius:50%;left:-110px;bottom:-150px;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%)}
+.gc-mono{position:absolute;z-index:-1;right:12px;bottom:-30px;font-size:172px;line-height:1;font-weight:800;color:rgba(255,255,255,.11);letter-spacing:-.06em;user-select:none;pointer-events:none}
+.gc-hero.has-photo .gc-mono{display:none}
+.gc-hero-top{display:flex;flex-direction:column;gap:14px}
+.gc-status{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;letter-spacing:.01em;margin:-40px 2px 0}
+.gc-status-ic{display:inline-flex;gap:5px;align-items:center}
+.gc-status-ic svg{display:block}
+.gc-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.34);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gc-badge-dot{width:5px;height:5px;border-radius:50%;background:#fff}
+.gc-hero-text h1{margin:0 0 8px;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(0,0,0,.28);overflow-wrap:anywhere}
+.gc-hero-text p{margin:0;font-size:14.5px;line-height:1.5;font-weight:500;color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(0,0,0,.32);max-width:32ch;overflow-wrap:anywhere}
+.gc-body{padding:16px 14px 26px;display:flex;flex-direction:column;gap:12px}
+.gc-times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gc-time{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ECE8E0;border-radius:16px;padding:12px;box-shadow:0 1px 2px rgba(21,33,28,.04);min-width:0}
+.gc-time-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.gc-time-ic .ic{width:17px;height:17px}
+.gc-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px;line-height:1.3}
+.gc-time strong{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.gc-block{background:#fff;border:1px solid #ECE8E0;border-radius:18px;padding:15px 15px 16px;box-shadow:0 1px 2px rgba(21,33,28,.04);display:flex;flex-direction:column;gap:11px}
+.gc-block-head{display:flex;align-items:center;gap:9px}
+.gc-block-head .gc-ic{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.gc-ic .ic{width:15px;height:15px}
+.gc-block-head h2{margin:0;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);line-height:1.3}
+.gc-address{margin:0;font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.gc-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border-radius:13px;border:0;font-size:14px;font-weight:700;text-decoration:none;transition:transform .06s,filter .15s;padding:0 10px;line-height:1.2}
+.gc-btn .ic{width:17px;height:17px}
+.gc-btn:active{transform:scale(.985)}
+.gc-btn-soft{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+.gc-btn-soft:hover{filter:brightness(.985)}
+.gc-btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 20px -12px var(--accent)}
+.gc-btn-primary:hover{filter:brightness(1.08)}
+.gc-btn-primary.is-copied,.gc-btn.is-copied{filter:brightness(.9)}
+.gc-method{font-size:14px;font-weight:700;color:var(--ink);line-height:1.35}
+.gc-code{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;text-align:left;border:1.5px dashed var(--accent-line);background:var(--accent-soft);border-radius:14px;padding:13px;color:var(--accent-ink);transition:background .15s,transform .06s}
+.gc-code:hover{background:#F3F8FD}
+.gc-code:active{transform:scale(.99)}
+.gc-code-text{font-size:17px;font-weight:800;letter-spacing:.01em;line-height:1.38;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.gc-copy-chip{align-self:stretch;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;font-size:12.5px;font-weight:800;color:var(--accent);background:#fff;border:1px solid var(--accent-line);border-radius:10px;white-space:nowrap;line-height:1.2}
+.gc-copy-chip .ic{width:14px;height:14px}
+.gc-code.is-copied .gc-copy-chip{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gc-kv{display:flex;flex-direction:column;border:1px solid #EEEAE3;border-radius:13px;overflow:hidden}
+.gc-kv-row{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 13px;background:#FBFAF7}
+.gc-kv-row + .gc-kv-row{border-top:1px solid #EEEAE3}
+.gc-kv-row .gc-k{flex:none;margin:0;max-width:48%}
+.gc-v{flex:1;min-width:0;font-size:14.5px;font-weight:700;overflow-wrap:anywhere;text-align:right;line-height:1.35}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.gc-iconbtn{flex:none;width:34px;height:34px;border-radius:10px;border:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;padding:0;transition:background .15s,color .15s}
+.gc-iconbtn .ic{width:15px;height:15px}
+.gc-iconbtn:hover{filter:brightness(.97)}
+.gc-iconbtn.is-copied{background:var(--accent);color:#fff;filter:none}
+.gc-rules{display:flex;flex-wrap:wrap;gap:7px}
+.gc-rule{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:600;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.gc-rule::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+.gc-spots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gc-spots li{display:flex;gap:11px;padding:10px 0;min-width:0}
+.gc-spots li:first-child{padding-top:1px}
+.gc-spots li:last-child{padding-bottom:0}
+.gc-spots li + li{border-top:1px solid #F0ECE5}
+.gc-spot-ic{flex:none;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.gc-spot-ic .ic{width:18px;height:18px}
+.gc-spot-cat{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);line-height:1.4}
+.gc-spots strong{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.01em;margin-top:1px;overflow-wrap:anywhere;line-height:1.35}
+.gc-spots p{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+.gc-host-head{display:flex;align-items:center;gap:11px;min-width:0}
+.gc-avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}
+.gc-host-head > div{min-width:0}
+.gc-host-head strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere;line-height:1.3}
+.gc-actions{display:flex;gap:8px}
+.gc-actions .gc-btn{flex:1;height:42px;font-size:13.5px;padding:0 6px;min-width:0}
+.gc-btn-call{background:var(--accent);color:#fff}
+.gc-btn-wa{background:#22C35E;color:#fff}
+.gc-btn-kakao{background:#FEE500;color:#371D1E}
+.gc-host-phone{font-size:13px;color:var(--ink-2);text-align:center;letter-spacing:.02em}
+.gc-footer{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 4px 2px;text-align:center}
+.gc-footer p{margin:0;font-size:12px;line-height:1.5;color:var(--ink-3);max-width:34ch}
+.gc-credit{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 8px;border-radius:999px;background:#fff;border:1px solid #E4DFD5;color:var(--ink-2);font-size:11.5px;font-weight:700;text-decoration:none;box-shadow:0 1px 2px rgba(21,33,28,.05);letter-spacing:.01em}
+.gc-credit:hover{color:var(--ink);border-color:#CFC8BA}
+.gc-credit-mark{display:grid;place-items:center;color:var(--brand)}
+.gc-credit-mark .ic{width:17px;height:17px}
+
+/* ---------- Guest mode ---------- */
+body.guest-mode{background:var(--tint)}
+.guest-root{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 44px;background:radial-gradient(90% 50% at 50% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),linear-gradient(180deg,var(--tint),#F4F1EB 80%)}
+.guest-root .guest-card{width:100%;max-width:430px;border-radius:30px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(10,25,20,.5),0 12px 30px -18px rgba(10,25,20,.25);min-height:0}
+@media (max-width:520px){
+  .guest-root{padding:0;background:#F6F4EF;display:block}
+  .guest-root .guest-card{max-width:none;border-radius:0;box-shadow:none}
+}
+
+/* ---------- Snackbar (share link) ---------- */
+.snack{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;max-width:min(760px,calc(100vw - 32px));padding:10px 10px 10px 14px;border-radius:16px;background:#13201B;color:#fff;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);animation:snackIn .22s ease}
+.snack-ic{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2FA36B;color:#fff}
+.snack-ic .ic{width:13px;height:13px;stroke-width:2.8}
+.snack-label{font-size:13px;font-weight:700;white-space:nowrap;flex:none}
+.snack-url{flex:1;min-width:120px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#D8E4DE;font-size:12px;padding:0 10px;font-family:var(--font-mono);text-overflow:ellipsis}
+.snack-url:focus{outline:none;border-color:rgba(255,255,255,.4)}
+.snack .btn-secondary{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16);color:#fff;box-shadow:none;height:34px;flex:none}
+.snack .btn-secondary:hover{background:rgba(255,255,255,.2)}
+.snack-x{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:#9FB3AA;flex:none;padding:0}
+.snack-x:hover{background:rgba(255,255,255,.1);color:#fff}
+@keyframes snackIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);z-index:90;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;background:#13201B;color:#fff;font-size:13px;font-weight:600;line-height:1.4;box-shadow:0 18px 36px -14px rgba(0,0,0,.55);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+body.has-snack .toast{bottom:98px}
+body.guest-mode .toast{bottom:26px}
+
+/* ---------- Print modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(10,17,14,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal-card{position:relative;z-index:1;width:min(700px,100%);max-height:calc(100vh - 28px);display:flex;flex-direction:column;background:#F3F0EA;border-radius:24px;box-shadow:0 50px 100px -30px rgba(0,0,0,.65);overflow:hidden}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 16px 14px 24px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.modal-head h3{margin:0 0 3px;font-size:17px;font-weight:800;letter-spacing:-.015em}
+.modal-head p{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.modal-body{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;padding:18px 16px}
+.poster-stage{position:relative;flex:none}
+.poster-scaler{position:absolute;top:0;left:0;width:210mm;height:297mm;transform-origin:top left;transform:scale(var(--pscale,.5));box-shadow:0 22px 50px -20px rgba(0,0,0,.45)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;background:#fff;border-top:1px solid var(--line);flex:none}
+body.modal-open{overflow:hidden}
+
+/* ---------- Poster (A4, screen preview + print) ---------- */
+.poster-sheet{width:210mm;height:297mm;background:#FFFDF8;color:#13231C;padding:16mm 17mm 13mm;display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:var(--font)}
+.poster-sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:7mm;background:var(--accent)}
+.poster-top{display:flex;align-items:center;justify-content:space-between;padding-top:3mm}
+.poster-brand{display:inline-flex;align-items:center;gap:2.5mm;font-size:14pt;font-weight:800;letter-spacing:-.02em}
+.poster-logo{display:grid;place-items:center;color:var(--brand)}
+.poster-logo .ic{width:8mm;height:8mm}
+.poster-tag{font-size:8pt;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);border:1.5pt solid var(--accent);border-radius:99px;padding:1.3mm 3.6mm}
+.poster-hero{margin-top:8mm;text-align:center}
+.poster-hero h1{margin:0;font-size:29pt;line-height:1.08;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
+.poster-hero p{margin:3.5mm auto 0;font-size:12pt;line-height:1.5;color:#4A5A52;max-width:150mm;font-weight:500}
+.poster-qr-wrap{margin:6mm auto 0;display:flex;flex-direction:column;align-items:center}
+.poster-qr{background:#fff;border:1.5pt solid #13231C;border-radius:5mm;padding:4.5mm;width:var(--qr-size,114mm);height:var(--qr-size,114mm);display:grid;place-items:center}
+.poster-qr .qr-svg{width:100%;height:100%;display:block}
+.poster-qr-fail{font-size:10pt;text-align:center;color:#4A5A52;padding:4mm}
+.poster-scan{margin:4mm 0 0;font-size:11.5pt;font-weight:700;color:#13231C}
+.poster-url{margin:2mm 0 0;font-size:7pt;word-break:break-all;color:#6B7A72;max-width:150mm;text-align:center;font-family:var(--font-mono)}
+.poster-grid{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 8mm;padding-top:6mm;border-top:1pt solid #D9D2C5}
+.poster-cell{display:flex;flex-direction:column;gap:.6mm;min-width:0}
+.pk{font-size:7pt;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7A8880}
+.poster-cell strong{font-size:13pt;font-weight:800;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.poster-cell span:not(.pk){font-size:9.5pt;color:#4A5A52}
+.poster-wide{grid-column:1 / -1}
+.poster-pair{display:flex;align-items:baseline;gap:3mm 9mm;flex-wrap:wrap;min-width:0}
+.poster-pair strong{font-size:12.5pt}
+.poster-pass{font-size:11pt !important;font-weight:700;color:#13231C !important;background:#F1EEE6;border-radius:2mm;padding:0.6mm 2.2mm}
+.poster-foot{margin-top:5mm;padding-top:4mm;border-top:1pt solid #D9D2C5;display:flex;align-items:center;justify-content:space-between;gap:6mm;font-size:8.5pt;color:#4A5A52}
+.poster-foot strong{color:#13231C}
+.poster-credit{font-weight:700;text-align:right}
+#printSheet{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff !important;min-height:0 !important}
+  body > *:not(#printSheet){display:none !important}
+  #printSheet{display:block !important}
+  .poster-sheet{box-shadow:none;break-inside:avoid;page-break-inside:avoid}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
+
+/* ---------- Mobile tabs / actions (hidden on desktop) ---------- */
+.tabs,.mobile-actions{display:none}
+
+/* ---------- Tablet / mobile layout ---------- */
+@media (max-width:1179px){
+  .topbar{padding:0 16px;gap:8px}
+  .topbar-right{gap:6px}
+  .topbar-right .btn-secondary,.topbar-right .btn-primary{display:none}
+  .btn-reset{padding:0 9px}
+  .btn-reset span{display:none}
+  .lang-full{display:none}
+  .lang-short{display:inline}
+  .lang-switch button{padding:6px 10px;min-width:34px}
+
+  .tabs{display:flex;position:sticky;top:var(--topbar-h);z-index:35;background:rgba(250,248,244,.93);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:8px 16px 10px;gap:4px;border-bottom:1px solid rgba(21,33,28,.06)}
+  .tabs button{flex:1;height:38px;border-radius:11px;border:0;background:transparent;font-size:13.5px;font-weight:700;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .tabs button .ic{width:15px;height:15px}
+  .tabs button.is-active{background:#fff;color:var(--ink);box-shadow:var(--shadow-1),0 0 0 1px var(--line)}
+
+  .workspace{display:block;min-height:calc(100vh - var(--topbar-h))}
+  .editor{padding:22px 16px 130px}
+  .sec{padding:18px 16px 20px;border-radius:18px}
+  .themes{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .theme-name{font-size:11px}
+  .row2{grid-template-columns:1fr 1fr;gap:10px}
+  .intro h1{font-size:27px}
+  .intro p{font-size:14px}
+
+  .stage{position:static;height:auto;min-height:0;border-left:0;border-top:1px solid rgba(21,33,28,.06);padding:20px 16px 110px;overflow:visible}
+  .stage-head{max-width:420px}
+  .phone{height:auto;width:100%;max-width:400px;background:none;padding:0;border-radius:0;box-shadow:none}
+  .phone-screen{border-radius:0;overflow:visible;height:auto;background:transparent}
+  .phone-scroll{height:auto;overflow:visible}
+  .phone-island{display:none}
+  .phone .gc-hero{padding-top:28px;min-height:270px}
+  .phone .gc-status{display:none}
+  .phone .guest-card{border-radius:24px;overflow:hidden;box-shadow:var(--shadow-2)}
+
+  body[data-tab="edit"] #previewPane{display:none}
+  body[data-tab="preview"] #editorPane{display:none}
+
+  .mobile-actions{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(250,248,244,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(21,33,28,.08)}
+  .mobile-actions .btn{height:46px;flex:1;padding:0 10px;min-width:0;border-radius:13px;font-size:13px}
+  .mobile-actions #btnShareM{flex:1.5}
+
+  .snack{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));transform:none;max-width:none;flex-wrap:wrap;animation:none;padding:10px 10px 10px 12px}
+  .snack-label{flex:1;min-width:0;white-space:normal}
+  .snack-url{order:5;flex:1 0 100%;min-width:0}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom) + 12px)}
+  body.has-snack .toast{bottom:calc(78px + env(safe-area-inset-bottom) + 108px)}
+  body.guest-mode .toast{bottom:26px}
+
+  .modal{padding:10px}
+  .modal-card{max-height:calc(100vh - 20px);border-radius:20px}
+  .modal-head{padding:14px 12px 12px 18px}
+  .modal-body{padding:12px 10px}
+  .modal-foot{padding:12px 14px}
+}
+
+@media (max-width:420px){
+  .topbar{gap:4px;padding:0 12px}
+  .brand{font-size:18px;gap:8px}
+  .brand-mark .ic{width:30px;height:30px}
+  .lang-switch button{padding:6px 8px}
+  .gc-hero-text h1{font-size:26px}
+  .mobile-actions{padding-left:10px;padding-right:10px;gap:6px}
+  .mobile-actions .btn{padding:0 6px}
+  .themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body data-tab="edit">
+
+<!-- ========== Icon sprite ========== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="9" fill="currentColor"/>
+    <path d="M8.6 22V13.2L16 8l7.4 5.2V22" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="13.1" y="15.6" width="5.8" height="6" rx="1.8" fill="#fff"/>
+    <circle cx="16" cy="18.1" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15h-.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13 20 3"/><path d="M15.5 7.5l2.5 2.5"/><path d="M18 5l2.5 2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h1a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l2-4M16 21l-2-4"/><path d="M8 14.5h.01M16 14.5h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</svg>
+
+<!-- ========== Editor app ========== -->
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="StayCard">
+      <span class="brand-mark"><svg class="ic ic-logo" aria-hidden="true"><use href="#i-logo"/></svg></span>
+      <span class="brand-name">Stay<b>Card</b></span>
+    </a>
+    <div class="topbar-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="is-active" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ko" aria-pressed="false"><span class="lang-full">한국어</span><span class="lang-short">한</span></button>
+        <button type="button" data-lang="ja" aria-pressed="false"><span class="lang-full">日本語</span><span class="lang-short">日</span></button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" id="btnReset" class="btn btn-ghost btn-reset" title="Reset to Sample" data-i18n-title="action.reset" data-i18n-aria="action.reset" aria-label="Reset to Sample">
+        <svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="action.reset">Reset to Sample</span>
+      </button>
+      <button type="button" id="btnMessage" class="btn btn-secondary">
+        <svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span data-i18n="action.message">Copy Check-in Message</span>
+      </button>
+      <button type="button" id="btnPrint" class="btn btn-secondary">
+        <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg><span data-i18n="action.print">Print QR Card</span>
+      </button>
+      <button type="button" id="btnShare" class="btn btn-primary">
+        <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="action.share">Share Guest Link</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="edit" class="is-active" aria-selected="true" data-i18n="tab.edit">Edit</button>
+    <button type="button" role="tab" data-tab="preview" aria-selected="false" data-i18n="tab.preview">Preview</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- ===== Left: host editor ===== -->
+    <section class="editor" id="editorPane" aria-label="Host editor">
+      <div class="editor-inner">
+        <div class="intro">
+          <span class="eyebrow" data-i18n="intro.eyebrow">StayCard editor</span>
+          <h1 data-i18n="intro.title">Turn your stay into a link guests love.</h1>
+          <p data-i18n="intro.sub">Fill in the details — the guest card updates live. No app, no login for your guests.</p>
+        </div>
+
+        <form id="form" class="form" novalidate autocomplete="off">
+          <!-- 01 Property -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">01</span><div><h2 data-i18n="sec.property.title">The stay</h2><p data-i18n="sec.property.sub">What guests see first</p></div></div>
+            <div class="fields">
+              <div class="field">
+                <label for="f-name" data-i18n="f.name">Property name</label>
+                <input class="in" id="f-name" name="name" type="text" maxlength="60" data-i18n-ph="f.namePh" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-welcome" data-i18n="f.welcome">Welcome line</label>
+                <input class="in" id="f-welcome" name="welcome" type="text" maxlength="140" data-i18n-ph="f.welcomePh" autocomplete="off">
+              </div>
+              <div class="field">
+                <span class="label" data-i18n="f.theme">Colour theme</span>
+                <div class="themes" id="themeList" role="radiogroup" data-i18n-aria="f.theme"></div>
+              </div>
+              <div class="field">
+                <label for="f-photo"><span data-i18n="f.photo">Cover photo URL</span><em class="opt" data-i18n="f.photoOpt">optional</em></label>
+                <input class="in" id="f-photo" name="photo" type="url" inputmode="url" maxlength="500" data-i18n-ph="f.photoPh" autocomplete="off" spellcheck="false">
+                <p class="hint" data-i18n="f.photoHint">Paste any image link. Leave blank to use your colour theme.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 Times & location -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">02</span><div><h2 data-i18n="sec.time.title">Times &amp; location</h2><p data-i18n="sec.time.sub">Check-in window and how to find you</p></div></div>
+            <div class="fields">
+              <div class="row2">
+                <div class="field">
+                  <label for="f-checkin" data-i18n="f.checkin">Check-in</label>
+                  <input class="in" id="f-checkin" name="checkin" type="text" maxlength="30" data-i18n-ph="f.checkinPh" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="f-checkout" data-i18n="f.checkout">Check-out</label>
+                  <input class="in" id="f-checkout" name="checkout" type="text" maxlength="30" data-i18n-ph="f.checkoutPh" autocomplete="off">
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-address" data-i18n="f.address">Address</label>
+                <input class="in" id="f-address" name="address" type="text" maxlength="160" data-i18n-ph="f.addressPh" autocomplete="off">
+                <p class="hint" data-i18n="f.addressHint">A Google Maps link is created automatically.</p>
+              </div>
+              <div class="map-preview">
+                <svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>
+                <div class="map-body">
+                  <span class="map-k" data-i18n="f.mapPreview">Google Maps link</span>
+                  <a id="mapLink" class="map-url" target="_blank" rel="noopener" hidden></a>
+                  <span id="mapEmpty" class="map-empty" data-i18n="f.mapEmpty">Enter an address to create a Maps link</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 Door access -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">03</span><div><h2 data-i18n="sec.access.title">Door access</h2><p data-i18n="sec.access.sub">How guests get in</p></div></div>
+            <div class="fields">
+              <div class="field">
+                <label for="f-accessMethod" data-i18n="f.accessMethod">Access type</label>
+                <select class="in" id="f-accessMethod" name="accessMethod">
+                  <option value="keypad" data-i18n="acc.keypad">Smart lock · Keypad</option>
+                  <option value="lockbox" data-i18n="acc.lockbox">Lockbox</option>
+                  <option value="doorcode" data-i18n="acc.doorcode">Building door code</option>
+                  <option value="inperson" data-i18n="acc.inperson">Handed over in person</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-accessCode" data-i18n="f.accessCode">Code or instructions</label>
+                <input class="in" id="f-accessCode" name="accessCode" type="text" maxlength="140" data-i18n-ph="f.accessPh" autocomplete="off">
+              </div>
+            </div>
+          </section>
+
+          <!-- 04 Wi-Fi -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">04</span><div><h2 data-i18n="sec.wifi.title">Wi-Fi</h2><p data-i18n="sec.wifi.sub">Guests can copy it with one tap</p></div></div>
+            <div class="fields">
+              <div class="row2">
+                <div class="field">
+                  <label for="f-wifiName" data-i18n="f.wifiName">Network name (SSID)</label>
+                  <input class="in" id="f-wifiName" name="wifiName" type="text" maxlength="60" data-i18n-ph="f.wifiNamePh" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field">
+                  <label for="f-wifiPass" data-i18n="f.wifiPass">Password</label>
+                  <input class="in mono" id="f-wifiPass" name="wifiPass" type="text" maxlength="60" data-i18n-ph="f.wifiPassPh" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 05 House rules -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">05</span><div><h2 data-i18n="sec.rules.title">House rules</h2><p data-i18n="sec.rules.sub">Short chips — up to 6</p></div></div>
+            <div class="rules-box">
+              <div class="chips" id="ruleList"></div>
+              <div class="addrow">
+                <input class="in" id="ruleInput" type="text" maxlength="70" data-i18n-ph="f.rulePh" autocomplete="off">
+                <button type="button" id="ruleAdd" class="btn btn-secondary"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="action.add">Add</span></button>
+              </div>
+              <div class="sec-sub-row">
+                <span class="hint" data-i18n="f.ruleHint">Press Enter to add</span>
+                <span class="count" id="ruleCount">0 / 6</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 Local favourites -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">06</span><div><h2 data-i18n="sec.spots.title">Local favourites</h2><p data-i18n="sec.spots.sub">Up to 5 places you'd send a friend</p></div></div>
+            <div class="fields">
+              <div class="spot-list" id="spotList"></div>
+              <div class="sec-sub-row">
+                <button type="button" id="spotAdd" class="add-spot"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="spots.add">Add a spot</span></button>
+                <span class="count" id="spotCount">0 / 5</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07 Host contact -->
+          <section class="sec">
+            <div class="sec-head"><span class="sec-num">07</span><div><h2 data-i18n="sec.host.title">Host contact</h2><p data-i18n="sec.host.sub">For questions during the stay</p></div></div>
+            <div class="fields">
+              <div class="row2">
+                <div class="field">
+                  <label for="f-hostName" data-i18n="f.hostName">Your name</label>
+                  <input class="in" id="f-hostName" name="hostName" type="text" maxlength="50" data-i18n-ph="f.hostNamePh" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="f-hostPhone" data-i18n="f.hostPhone">Phone</label>
+                  <input class="in mono" id="f-hostPhone" name="hostPhone" type="tel" maxlength="30" data-i18n-ph="f.hostPhonePh" autocomplete="off">
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="f-hostWhatsapp" data-i18n="f.hostWhatsapp">WhatsApp</label>
+                  <input class="in mono" id="f-hostWhatsapp" name="hostWhatsapp" type="tel" maxlength="30" data-i18n-ph="f.hostWhatsappPh" autocomplete="off">
+                  <p class="hint" data-i18n="f.hostWhatsappHint">Leave blank if it's the same as your phone</p>
+                </div>
+                <div class="field">
+                  <label for="f-hostKakao" data-i18n="f.hostKakao">KakaoTalk ID</label>
+                  <input class="in" id="f-hostKakao" name="hostKakao" type="text" maxlength="40" data-i18n-ph="f.hostKakaoPh" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <p class="autosave"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="editor.autosave">Changes are saved automatically in this browser.</span></p>
+      </div>
+    </section>
+
+    <!-- ===== Right: live guest preview ===== -->
+    <section class="stage" id="previewPane" aria-label="Guest card preview">
+      <div class="stage-head">
+        <span class="stage-live"><i class="stage-dot" aria-hidden="true"></i><span data-i18n="stage.live">Live preview</span></span>
+        <span class="stage-lang" id="stageLang">English</span>
+      </div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-island" aria-hidden="true"></div>
+          <div class="phone-scroll" id="phoneScroll"><div id="phoneCard"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Share snackbar -->
+  <div id="shareSnack" class="snack" role="status" hidden>
+    <span class="snack-ic" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+    <span class="snack-label" id="snackLabel" data-i18n="snack.ready">Guest link ready</span>
+    <input id="shareUrl" class="snack-url" type="text" readonly aria-label="Guest link">
+    <a id="shareOpen" class="btn btn-sm btn-secondary" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg><span data-i18n="snack.open">Open guest view</span></a>
+    <button type="button" id="shareCopy" class="btn btn-sm btn-secondary" data-i18n="snack.copy">Copy</button>
+    <button type="button" id="shareClose" class="snack-x" data-i18n-aria="action.close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+
+  <!-- Mobile bottom actions -->
+  <div class="mobile-actions">
+    <button type="button" id="btnShareM" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span data-i18n="action.shareShort">Share Link</span></button>
+    <button type="button" id="btnMsgM" class="btn btn-secondary"><svg class="ic" aria-hidden="true"><use href="#i-message"/></svg><span data-i18n="action.messageShort">Message</span></button>
+    <button type="button" id="btnQrM" class="btn btn-secondary"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg><span data-i18n="action.printShort">QR Card</span></button>
+  </div>
+</div>
+
+<!-- ========== Guest-only view (opened from a shared link) ========== -->
+<div id="guestRoot" class="guest-root" hidden><div id="guestCardHost"></div></div>
+
+<!-- ========== QR poster modal ========== -->
+<div id="printModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div><h3 id="modalTitle" data-i18n="modal.title">QR poster preview</h3><p data-i18n="modal.hint">A4 portrait · print it and leave it on the table or fridge</p></div>
+      <button type="button" class="icon-btn" data-close-modal data-i18n-aria="action.close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="posterStage" class="poster-stage"><div id="posterPreview" class="poster-scaler"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" data-close-modal data-i18n="action.close">Close</button>
+      <button type="button" id="btnDoPrint" class="btn btn-primary"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="action.printPoster">Print poster</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Print-only sheet ========== -->
+<div id="printSheet"></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*! qrcode-generator v1.4.4 | (c) Kazuhiko Arase | MIT License | https://github.com/kazuhikoarase/qrcode-generator */
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+/* =========================================================
+   StayCard — app logic (vanilla JS, no dependencies beyond
+   the embedded QR encoder above)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---------- tiny helpers ---------- */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var icon = function (name, extra) { return '<svg class="ic' + (extra ? ' ' + extra : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; };
+
+  /* ---------- constants ---------- */
+  var LANG_CODES = ['en', 'ko', 'ja'];
+  var LANG_NAMES = { en: 'English', ko: '한국어', ja: '日本語' };
+
+  var THEME_KEYS = ['navy', 'terracotta', 'sage', 'slate'];
+  var THEMES = {
+    navy:       { accent: '#12365B', accentInk: '#0C2743', accentSoft: '#E7EEF6', accentLine: '#C3D5E8', tint: '#E7EEF5', heroFrom: '#0A2138', heroTo: '#2D608F' },
+    terracotta: { accent: '#AE4F2C', accentInk: '#7C3318', accentSoft: '#FBEBE2', accentLine: '#EFCBB7', tint: '#F7E8DE', heroFrom: '#7C3015', heroTo: '#D48158' },
+    sage:       { accent: '#3D6A51', accentInk: '#274634', accentSoft: '#E6F0E9', accentLine: '#BFD8C6', tint: '#E5EEE7', heroFrom: '#224231', heroTo: '#6E9E80' },
+    slate:      { accent: '#3E4658', accentInk: '#282E3D', accentSoft: '#ECEEF3', accentLine: '#CBD0DA', tint: '#EBEDF1', heroFrom: '#222735', heroTo: '#616C83' }
+  };
+
+  var CATS = ['food', 'cafe', 'store', 'transit', 'sight'];
+  var SPOT_ICONS = { food: 'fork', cafe: 'cup', store: 'bag', transit: 'bus', sight: 'camera' };
+  var ACCESS_KEYS = ['keypad', 'lockbox', 'doorcode', 'inperson'];
+
+  var FIELDS = ['name', 'welcome', 'photo', 'checkin', 'checkout', 'address', 'accessMethod', 'accessCode', 'wifiName', 'wifiPass', 'hostName', 'hostPhone', 'hostWhatsapp', 'hostKakao'];
+
+  var STATUS_ICONS =
+    '<svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>' +
+    '<svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 6.8a5.6 5.6 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>' +
+    '<svg width="25" height="12" viewBox="0 0 26 12" fill="none" aria-hidden="true"><rect x="0.7" y="0.7" width="21" height="10.6" rx="3.2" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="2.4" y="2.4" width="17.6" height="7.2" rx="1.8" fill="currentColor"/><path d="M23.4 4.2v3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>';
+
+  /* ---------- UI copy (EN / KO / JA) ---------- */
+  var I18N = {
+    en: {
+      'doc.title': 'StayCard — Digital check-in cards for Airbnb & short-stay hosts',
+      'action.reset': 'Reset to Sample', 'action.message': 'Copy Check-in Message', 'action.print': 'Print QR Card', 'action.share': 'Share Guest Link',
+      'action.shareShort': 'Share Link', 'action.messageShort': 'Message', 'action.printShort': 'QR Card',
+      'action.add': 'Add', 'action.close': 'Close', 'action.printPoster': 'Print poster', 'action.remove': 'Remove',
+      'tab.edit': 'Edit', 'tab.preview': 'Preview',
+      'intro.eyebrow': 'StayCard editor',
+      'intro.title': 'Turn your stay into a link guests love.',
+      'intro.sub': 'Fill in the details — the guest card updates live. No app, no login for your guests.',
+      'sec.property.title': 'The stay', 'sec.property.sub': 'What guests see first',
+      'f.name': 'Property name', 'f.namePh': 'e.g. The Seabreeze Loft',
+      'f.welcome': 'Welcome line', 'f.welcomePh': 'e.g. So glad you’re here — make yourself at home.',
+      'f.theme': 'Colour theme', 'f.photo': 'Cover photo URL', 'f.photoOpt': 'optional', 'f.photoPh': 'https://…/your-loft.jpg',
+      'f.photoHint': 'Paste any image link. Leave blank to use your colour theme.',
+      'theme.navy': 'Coastal Navy', 'theme.terracotta': 'Warm Terracotta', 'theme.sage': 'Forest Sage', 'theme.slate': 'Minimal Slate',
+      'sec.time.title': 'Times & location', 'sec.time.sub': 'Check-in window and how to find you',
+      'f.checkin': 'Check-in', 'f.checkinPh': '3:00 PM', 'f.checkout': 'Check-out', 'f.checkoutPh': '11:00 AM',
+      'f.address': 'Address', 'f.addressPh': 'Street, unit, city, postcode', 'f.addressHint': 'A Google Maps link is created automatically.',
+      'f.mapPreview': 'Google Maps link', 'f.mapEmpty': 'Enter an address to create a Maps link',
+      'sec.access.title': 'Door access', 'sec.access.sub': 'How guests get in', 'f.accessMethod': 'Access type',
+      'acc.keypad': 'Smart lock · Keypad', 'acc.lockbox': 'Lockbox', 'acc.doorcode': 'Building door code', 'acc.inperson': 'Handed over in person',
+      'f.accessCode': 'Code or instructions', 'f.accessPh': 'e.g. 4821# — press # after the code',
+      'sec.wifi.title': 'Wi-Fi', 'sec.wifi.sub': 'Guests can copy it with one tap',
+      'f.wifiName': 'Network name (SSID)', 'f.wifiNamePh': 'e.g. Seabreeze_Guest', 'f.wifiPass': 'Password', 'f.wifiPassPh': 'e.g. oceanview2024',
+      'sec.rules.title': 'House rules', 'sec.rules.sub': 'Short chips — up to 6', 'f.rulePh': 'e.g. No smoking indoors', 'f.ruleHint': 'Press Enter to add',
+      'sec.spots.title': 'Local favourites', 'sec.spots.sub': 'Up to 5 places you’d send a friend', 'spots.add': 'Add a spot',
+      'f.spotCat': 'Category', 'f.spotName': 'Place name', 'f.spotNote': 'Short tip', 'f.spotNamePh': 'e.g. Groundwork Coffee', 'f.spotNotePh': 'e.g. Best oat latte, 3 min walk',
+      'cat.food': 'Eat', 'cat.cafe': 'Café', 'cat.store': 'Groceries', 'cat.transit': 'Transit', 'cat.sight': 'Sight',
+      'sec.host.title': 'Host contact', 'sec.host.sub': 'For questions during the stay',
+      'f.hostName': 'Your name', 'f.hostNamePh': 'e.g. Mina, your host', 'f.hostPhone': 'Phone', 'f.hostPhonePh': '+1 310 555 0142',
+      'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+1 310 555 0142', 'f.hostWhatsappHint': 'Leave blank if it’s the same as your phone',
+      'f.hostKakao': 'KakaoTalk ID', 'f.hostKakaoPh': 'Optional — for Korean guests',
+      'editor.autosave': 'Changes are saved automatically in this browser.',
+      'stage.live': 'Live preview',
+      'snack.ready': 'Guest link ready', 'snack.copied': 'Guest link copied — ready to send', 'snack.open': 'Open guest view', 'snack.copy': 'Copy',
+      'gc.badge': 'Check-in card', 'gc.untitled': 'Your stay', 'gc.checkin': 'Check-in', 'gc.checkout': 'Check-out', 'gc.access': 'Door access',
+      'gc.tapCopy': 'Tap to copy', 'gc.copied': 'Copied!', 'gc.network': 'Network', 'gc.password': 'Password', 'gc.copyWifi': 'Copy Wi-Fi password',
+      'gc.address': 'Address', 'gc.openMaps': 'Open in Google Maps', 'gc.rules': 'House rules', 'gc.spots': 'Local favourites', 'gc.host': 'Your host', 'gc.call': 'Call',
+      'gc.footerHelp': 'Questions during your stay? Just message your host.',
+      'toast.linkCopied': 'Guest link copied — paste it in your chat', 'toast.linkCreated': 'Guest link created — copy it from the bar below',
+      'toast.messageCopied': 'Check-in message copied', 'toast.copied': 'Copied to clipboard', 'toast.copyFailed': 'Couldn’t copy automatically — please copy it manually',
+      'toast.sampleRestored': 'Sample data restored', 'toast.ruleLimit': 'Up to 6 house rules', 'toast.spotLimit': 'Up to 5 local spots',
+      'toast.qrTooLong': 'This link is too long for a QR code — try a shorter photo URL', 'toast.linkInvalid': 'That guest link looks damaged — opening the editor instead.',
+      'modal.title': 'QR poster preview', 'modal.hint': 'A4 portrait · print it and leave it on the table or fridge',
+      'poster.badge': 'Check-in card', 'poster.scan': 'Scan to open your digital check-in guide', 'poster.checkin': 'Check-in', 'poster.checkout': 'Check-out',
+      'poster.wifi': 'Wi-Fi', 'poster.address': 'Address', 'poster.host': 'Host', 'poster.needHelp': 'Questions during your stay?', 'poster.help': 'Call or message your host anytime.',
+      'poster.credit': 'Free digital check-in cards for hosts', 'poster.qrFail': 'Link too long for a QR code — open the URL below'
+    },
+    ko: {
+      'doc.title': 'StayCard — 에어비앤비·단기숙소 디지털 체크인 카드',
+      'action.reset': '샘플로 초기화', 'action.message': '체크인 메시지 복사', 'action.print': 'QR 카드 인쇄', 'action.share': '게스트 링크 공유',
+      'action.shareShort': '링크 공유', 'action.messageShort': '메시지', 'action.printShort': 'QR 카드',
+      'action.add': '추가', 'action.close': '닫기', 'action.printPoster': '포스터 인쇄', 'action.remove': '삭제',
+      'tab.edit': '편집', 'tab.preview': '미리보기',
+      'intro.eyebrow': 'StayCard 에디터',
+      'intro.title': '숙소 안내를, 게스트가 반하는 링크 하나로.',
+      'intro.sub': '왼쪽에서 내용을 채우면 오른쪽 게스트 카드가 실시간으로 바뀝니다. 게스트는 앱 설치나 로그인 없이 링크만 열면 돼요.',
+      'sec.property.title': '숙소 기본 정보', 'sec.property.sub': '게스트가 가장 먼저 보는 내용',
+      'f.name': '숙소명', 'f.namePh': '예: 씨브리즈 로프트',
+      'f.welcome': '한 줄 환영 인사', 'f.welcomePh': '예: 오신 걸 환영해요. 편하게 쉬다 가세요.',
+      'f.theme': '컬러 테마', 'f.photo': '대표 사진 URL', 'f.photoOpt': '선택', 'f.photoPh': 'https://…/stay.jpg',
+      'f.photoHint': '아무 이미지 주소나 붙여넣으세요. 비워 두면 테마 컬러로 채워집니다.',
+      'theme.navy': '코스탈 네이비', 'theme.terracotta': '웜 테라코타', 'theme.sage': '포레스트 세이지', 'theme.slate': '미니멀 슬레이트',
+      'sec.time.title': '시간·위치', 'sec.time.sub': '체크인 시간과 찾아오는 길',
+      'f.checkin': '체크인', 'f.checkinPh': '오후 3:00', 'f.checkout': '체크아웃', 'f.checkoutPh': '오전 11:00',
+      'f.address': '주소', 'f.addressPh': '도로명 주소, 동·호수', 'f.addressHint': 'Google 지도 링크가 자동으로 만들어집니다.',
+      'f.mapPreview': 'Google 지도 링크', 'f.mapEmpty': '주소를 입력하면 지도 링크가 생깁니다',
+      'sec.access.title': '출입 방법', 'sec.access.sub': '게스트가 문을 여는 방법', 'f.accessMethod': '출입 방식',
+      'acc.keypad': '스마트 도어락 · 비밀번호', 'acc.lockbox': '열쇠 보관함', 'acc.doorcode': '건물 현관 비밀번호', 'acc.inperson': '직접 전달',
+      'f.accessCode': '비밀번호·안내 문구', 'f.accessPh': '예: 4821# — 입력 후 # 꼭 누르세요',
+      'sec.wifi.title': 'Wi-Fi', 'sec.wifi.sub': '게스트가 한 번에 복사할 수 있어요',
+      'f.wifiName': '네트워크 이름 (SSID)', 'f.wifiNamePh': '예: Seabreeze_Guest', 'f.wifiPass': '비밀번호', 'f.wifiPassPh': '예: oceanview2024',
+      'sec.rules.title': '하우스 룰', 'sec.rules.sub': '짧은 항목으로, 최대 6개', 'f.rulePh': '예: 실내 금연', 'f.ruleHint': 'Enter 키로도 추가돼요',
+      'sec.spots.title': '호스트 추천 스팟', 'sec.spots.sub': '친구에게 추천할 곳, 최대 5곳', 'spots.add': '스팟 추가',
+      'f.spotCat': '카테고리', 'f.spotName': '장소 이름', 'f.spotNote': '한 줄 팁', 'f.spotNamePh': '예: 해운대 암소갈비집', 'f.spotNotePh': '예: 도보 6분, 저녁엔 웨이팅',
+      'cat.food': '맛집', 'cat.cafe': '카페', 'cat.store': '편의점·마트', 'cat.transit': '교통', 'cat.sight': '명소',
+      'sec.host.title': '호스트 연락처', 'sec.host.sub': '숙박 중 궁금할 때 연락할 곳',
+      'f.hostName': '호스트 이름', 'f.hostNamePh': '예: 민아 (호스트)', 'f.hostPhone': '전화번호', 'f.hostPhonePh': '010-5550-0142',
+      'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+82 10 5550 0142', 'f.hostWhatsappHint': '전화번호와 같으면 비워 두세요',
+      'f.hostKakao': '카카오톡 ID', 'f.hostKakaoPh': '선택 — 한국 게스트용',
+      'editor.autosave': '변경 사항은 이 브라우저에 자동 저장됩니다.',
+      'stage.live': '실시간 미리보기',
+      'snack.ready': '게스트 링크 생성 완료', 'snack.copied': '게스트 링크 복사 완료 — 이제 보내세요', 'snack.open': '게스트 화면 열기', 'snack.copy': '복사',
+      'gc.badge': '체크인 카드', 'gc.untitled': '우리 숙소', 'gc.checkin': '체크인', 'gc.checkout': '체크아웃', 'gc.access': '출입 방법',
+      'gc.tapCopy': '탭하여 복사', 'gc.copied': '복사됨!', 'gc.network': '네트워크', 'gc.password': '비밀번호', 'gc.copyWifi': 'Wi-Fi 비밀번호 복사',
+      'gc.address': '주소', 'gc.openMaps': 'Google 지도 열기', 'gc.rules': '하우스 룰', 'gc.spots': '호스트 추천', 'gc.host': '호스트', 'gc.call': '전화',
+      'gc.footerHelp': '숙박 중 궁금한 점은 호스트에게 편하게 메시지 주세요.',
+      'toast.linkCopied': '게스트 링크를 복사했어요 — 채팅에 붙여넣으세요', 'toast.linkCreated': '게스트 링크를 만들었어요 — 아래 바에서 복사하세요',
+      'toast.messageCopied': '체크인 메시지를 복사했어요', 'toast.copied': '클립보드에 복사했어요', 'toast.copyFailed': '자동 복사가 안 됐어요 — 직접 복사해 주세요',
+      'toast.sampleRestored': '샘플 데이터로 되돌렸어요', 'toast.ruleLimit': '하우스 룰은 최대 6개까지', 'toast.spotLimit': '추천 스팟은 최대 5곳까지',
+      'toast.qrTooLong': '링크가 길어 QR 코드로 만들 수 없어요 — 사진 URL을 짧게 바꿔 보세요', 'toast.linkInvalid': '게스트 링크가 손상됐어요 — 편집 화면으로 엽니다.',
+      'modal.title': 'QR 포스터 미리보기', 'modal.hint': 'A4 세로 · 인쇄해서 테이블이나 냉장고에 붙여 두세요',
+      'poster.badge': '체크인 카드', 'poster.scan': 'QR을 찍으면 디지털 체크인 카드가 열려요', 'poster.checkin': '체크인', 'poster.checkout': '체크아웃',
+      'poster.wifi': 'Wi-Fi', 'poster.address': '주소', 'poster.host': '호스트', 'poster.needHelp': '숙박 중 궁금한 점이 있나요?', 'poster.help': '호스트에게 언제든 전화·메시지하세요.',
+      'poster.credit': '호스트를 위한 무료 디지털 체크인 카드', 'poster.qrFail': '링크가 길어 QR을 만들 수 없어요 — 아래 주소를 열어 보세요'
+    },
+    ja: {
+      'doc.title': 'StayCard — Airbnb・民泊向けデジタルチェックインカード',
+      'action.reset': 'サンプルに戻す', 'action.message': 'チェックインメッセージをコピー', 'action.print': 'QRカードを印刷', 'action.share': 'ゲストリンクを共有',
+      'action.shareShort': 'リンク共有', 'action.messageShort': 'メッセージ', 'action.printShort': 'QRカード',
+      'action.add': '追加', 'action.close': '閉じる', 'action.printPoster': 'ポスターを印刷', 'action.remove': '削除',
+      'tab.edit': '編集', 'tab.preview': 'プレビュー',
+      'intro.eyebrow': 'StayCard エディター',
+      'intro.title': '宿泊案内を、ゲストに喜ばれるリンク1つに。',
+      'intro.sub': '左の項目を入力すると、右のゲストカードがリアルタイムで更新されます。ゲストはアプリもログインも不要です。',
+      'sec.property.title': '宿泊先の基本情報', 'sec.property.sub': 'ゲストが最初に見る情報',
+      'f.name': '宿泊先名', 'f.namePh': '例：シーブリーズ・ロフト',
+      'f.welcome': 'ウェルカムメッセージ', 'f.welcomePh': '例：ご到着ありがとうございます。どうぞおくつろぎください。',
+      'f.theme': 'カラーテーマ', 'f.photo': 'カバー写真URL', 'f.photoOpt': '任意', 'f.photoPh': 'https://…/stay.jpg',
+      'f.photoHint': '画像URLを貼り付けてください。空欄ならテーマカラーで表示されます。',
+      'theme.navy': 'コースタルネイビー', 'theme.terracotta': 'ウォームテラコッタ', 'theme.sage': 'フォレストセージ', 'theme.slate': 'ミニマルスレート',
+      'sec.time.title': '時間・場所', 'sec.time.sub': 'チェックイン時間とアクセス',
+      'f.checkin': 'チェックイン', 'f.checkinPh': '15:00', 'f.checkout': 'チェックアウト', 'f.checkoutPh': '11:00',
+      'f.address': '住所', 'f.addressPh': '都道府県・市区町村・番地・部屋番号', 'f.addressHint': 'Googleマップのリンクは自動で作成されます。',
+      'f.mapPreview': 'Googleマップのリンク', 'f.mapEmpty': '住所を入力すると地図リンクが作成されます',
+      'sec.access.title': '入室方法', 'sec.access.sub': 'ドアの開け方', 'f.accessMethod': '入室タイプ',
+      'acc.keypad': 'スマートロック・暗証番号', 'acc.lockbox': 'キーボックス', 'acc.doorcode': '建物エントランス暗証番号', 'acc.inperson': '対面でお渡し',
+      'f.accessCode': '暗証番号・案内', 'f.accessPh': '例：4821# — 入力後 # を押してください',
+      'sec.wifi.title': 'Wi-Fi', 'sec.wifi.sub': 'ゲストはワンタップでコピーできます',
+      'f.wifiName': 'ネットワーク名（SSID）', 'f.wifiNamePh': '例：Seabreeze_Guest', 'f.wifiPass': 'パスワード', 'f.wifiPassPh': '例：oceanview2024',
+      'sec.rules.title': 'ハウスルール', 'sec.rules.sub': '短い項目で最大6つ', 'f.rulePh': '例：室内禁煙', 'f.ruleHint': 'Enterキーでも追加できます',
+      'sec.spots.title': 'おすすめスポット', 'sec.spots.sub': '友人に勧めたい場所を最大5つ', 'spots.add': 'スポットを追加',
+      'f.spotCat': 'カテゴリ', 'f.spotName': 'スポット名', 'f.spotNote': 'ひとことメモ', 'f.spotNamePh': '例：鎌倉 音楽と珈琲', 'f.spotNotePh': '例：こだわりの珈琲、徒歩3分',
+      'cat.food': 'グルメ', 'cat.cafe': 'カフェ', 'cat.store': 'コンビニ・スーパー', 'cat.transit': '交通', 'cat.sight': '観光',
+      'sec.host.title': 'ホストの連絡先', 'sec.host.sub': '滞在中の問い合わせ先',
+      'f.hostName': 'ホスト名', 'f.hostNamePh': '例：美奈（ホスト）', 'f.hostPhone': '電話番号', 'f.hostPhonePh': '090-5550-0142',
+      'f.hostWhatsapp': 'WhatsApp', 'f.hostWhatsappPh': '+81 90 5550 0142', 'f.hostWhatsappHint': '電話番号と同じなら空欄でOK',
+      'f.hostKakao': 'KakaoTalk ID', 'f.hostKakaoPh': '任意 — 韓国のゲスト向け',
+      'editor.autosave': '変更はこのブラウザに自動保存されます。',
+      'stage.live': 'ライブプレビュー',
+      'snack.ready': 'ゲストリンクを作成しました', 'snack.copied': 'ゲストリンクをコピーしました — 送信できます', 'snack.open': 'ゲスト画面を開く', 'snack.copy': 'コピー',
+      'gc.badge': 'チェックインカード', 'gc.untitled': 'ステイ先', 'gc.checkin': 'チェックイン', 'gc.checkout': 'チェックアウト', 'gc.access': '入室方法',
+      'gc.tapCopy': 'タップでコピー', 'gc.copied': 'コピーしました!', 'gc.network': 'ネットワーク', 'gc.password': 'パスワード', 'gc.copyWifi': 'Wi-Fiパスワードをコピー',
+      'gc.address': '住所', 'gc.openMaps': 'Googleマップで開く', 'gc.rules': 'ハウスルール', 'gc.spots': 'おすすめスポット', 'gc.host': 'ホスト', 'gc.call': '電話',
+      'gc.footerHelp': '滞在中のご質問は、お気軽にホストへメッセージください。',
+      'toast.linkCopied': 'ゲストリンクをコピーしました — チャットに貼り付けてください', 'toast.linkCreated': 'ゲストリンクを作成しました — 下のバーからコピーしてください',
+      'toast.messageCopied': 'チェックインメッセージをコピーしました', 'toast.copied': 'クリップボードにコピーしました', 'toast.copyFailed': '自動コピーに失敗しました — 手動でコピーしてください',
+      'toast.sampleRestored': 'サンプルデータに戻しました', 'toast.ruleLimit': 'ハウスルールは最大6つまで', 'toast.spotLimit': 'おすすめスポットは最大5つまで',
+      'toast.qrTooLong': 'リンクが長すぎてQRコードにできません — 写真URLを短くしてみてください', 'toast.linkInvalid': 'ゲストリンクが壊れています — 編集画面を開きます。',
+      'modal.title': 'QRポスターのプレビュー', 'modal.hint': 'A4縦 · 印刷してテーブルや冷蔵庫に貼ってください',
+      'poster.badge': 'チェックインカード', 'poster.scan': 'QRを読み取るとデジタルチェックインカードが開きます', 'poster.checkin': 'チェックイン', 'poster.checkout': 'チェックアウト',
+      'poster.wifi': 'Wi-Fi', 'poster.address': '住所', 'poster.host': 'ホスト', 'poster.needHelp': '滞在中のご質問は？', 'poster.help': 'ホストへいつでもお電話・メッセージください。',
+      'poster.credit': 'ホストのための無料デジタルチェックインカード', 'poster.qrFail': 'リンクが長くQRにできません — 下のURLを開いてください'
+    }
+  };
+
+  /* ---------- check-in message templates ---------- */
+  var MSG = {
+    en: {
+      head: 'Hi! Welcome to {property} 🏡',
+      intro: 'Here’s your digital check-in card — check-in time, door code, Wi-Fi and local tips are all inside:',
+      checkin: 'Check-in', checkout: 'Check-out', address: 'Address', door: 'Door',
+      outro: 'Anything you need, just message me here.', hostFallback: 'Your host'
+    },
+    ko: {
+      head: '안녕하세요! {property}에 오신 걸 환영합니다 🏡',
+      intro: '체크인 시간, 출입 비밀번호, Wi-Fi, 주변 추천까지 모두 담은 디지털 체크인 카드예요:',
+      checkin: '체크인', checkout: '체크아웃', address: '주소', door: '출입',
+      outro: '필요한 게 있으면 언제든 편하게 메시지 주세요.', hostFallback: '호스트'
+    },
+    ja: {
+      head: 'こんにちは！{property}へようこそ 🏡',
+      intro: 'チェックイン時間・ドアの暗証番号・Wi-Fi・周辺のおすすめをまとめたデジタルチェックインカードです：',
+      checkin: 'チェックイン', checkout: 'チェックアウト', address: '住所', door: '入室',
+      outro: 'ご不明な点はお気軽にご連絡ください。', hostFallback: 'ホスト'
+    }
+  };
+
+  /* ---------- sample stays (pre-filled so the demo looks finished) ---------- */
+  var PHOTO = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=70';
+  var SAMPLE = {
+    en: {
+      name: 'The Seabreeze Loft',
+      welcome: 'So glad you’re here. Kettle’s on — make yourself at home.',
+      photo: PHOTO, theme: 'navy',
+      checkin: '3:00 PM', checkout: '11:00 AM',
+      address: '18 Harbor Walk, Unit 4B, Santa Monica, CA 90401',
+      accessMethod: 'keypad', accessCode: '4821# — press # after the code',
+      wifiName: 'Seabreeze_Guest', wifiPass: 'oceanview2024',
+      rules: ['No smoking indoors', 'Quiet hours 10 PM – 8 AM', 'Shoes off inside', 'Trash to the bin by the garage', 'No parties or events'],
+      spots: [
+        { cat: 'food', name: 'Blue Plate Oysterette', note: '5 min walk — get the oyster po’ boy' },
+        { cat: 'cafe', name: 'Groundwork Coffee', note: 'Best oat latte on Main St, 3 min walk' },
+        { cat: 'store', name: 'Bay Cities Deli & Market', note: 'Famous Godmother sandwich, 10 min drive' },
+        { cat: 'transit', name: 'Ocean Ave & Arizona stop', note: 'Metro E Line to downtown, 6 min walk' }
+      ],
+      hostName: 'Mina — your host', hostPhone: '+1 310 555 0142', hostWhatsapp: '+1 310 555 0142', hostKakao: ''
+    },
+    ko: {
+      name: '씨브리즈 로프트',
+      welcome: '오신 걸 환영해요. 차 한 잔 올리고 편하게 쉬다 가세요.',
+      photo: PHOTO, theme: 'navy',
+      checkin: '오후 3:00', checkout: '오전 11:00',
+      address: '부산 해운대구 달맞이길 62번길 18, 402호',
+      accessMethod: 'keypad', accessCode: '4821# — 입력 후 # 꼭 누르세요',
+      wifiName: 'Seabreeze_Guest', wifiPass: 'oceanview2024',
+      rules: ['실내 금연', '조용한 시간 오후 10시 – 오전 8시', '실내에서는 신발 벗기', '쓰레기는 차고 옆 분리수거함에', '파티·행사 금지'],
+      spots: [
+        { cat: 'food', name: '해운대 암소갈비집', note: '도보 6분, 저녁엔 웨이팅이 있어요' },
+        { cat: 'cafe', name: '달맞이 로스터스', note: '오트라떼 맛집, 도보 3분' },
+        { cat: 'store', name: 'CU 달맞이점', note: '24시간, 도보 2분' },
+        { cat: 'transit', name: '해운대역 3번 출구', note: '버스 2정거장, 도보 12분' }
+      ],
+      hostName: '민아 (호스트)', hostPhone: '010-5550-0142', hostWhatsapp: '+82 10 5550 0142', hostKakao: 'seabreeze_host'
+    },
+    ja: {
+      name: 'シーブリーズ・ロフト',
+      welcome: 'ご到着ありがとうございます。お茶を淹れましたので、どうぞおくつろぎください。',
+      photo: PHOTO, theme: 'navy',
+      checkin: '15:00', checkout: '11:00',
+      address: '神奈川県鎌倉市材木座 5-2-10 402',
+      accessMethod: 'keypad', accessCode: '4821# — 入力後 # を押してください',
+      wifiName: 'Seabreeze_Guest', wifiPass: 'oceanview2024',
+      rules: ['室内禁煙', '静かに過ごす時間 22:00–8:00', '室内では靴を脱ぐ', 'ゴミは車庫横のゴミ箱へ', 'パーティー・イベント禁止'],
+      spots: [
+        { cat: 'food', name: 'しらす問屋 とびっちょ', note: '徒歩5分、名物しらす丼' },
+        { cat: 'cafe', name: '鎌倉 音楽と珈琲', note: 'こだわりの珈琲、徒歩3分' },
+        { cat: 'store', name: 'セブンイレブン 材木座店', note: '24時間営業、徒歩2分' },
+        { cat: 'transit', name: '材木座バスターミナル', note: '鎌倉駅行きバス、徒歩4分' },
+        { cat: 'sight', name: '材木座海岸', note: '目の前の海。朝日がおすすめ' }
+      ],
+      hostName: '美奈（ホスト）', hostPhone: '090-5550-0142', hostWhatsapp: '+81 90 5550 0142', hostKakao: ''
+    }
+  };
+
+  /* ---------- state ---------- */
+  var LS_KEY = 'staycard.v1';
+  var state = { data: null, lang: 'en', pristine: true, guest: false };
+  var toastTimer = null;
+
+  function t(key) {
+    var dict = I18N[state.lang] || I18N.en;
+    if (Object.prototype.hasOwnProperty.call(dict, key)) return dict[key];
+    if (Object.prototype.hasOwnProperty.call(I18N.en, key)) return I18N.en[key];
+    return key;
+  }
+
+  /* ---------- data sanitising / packing ---------- */
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+
+  function normalize(raw) {
+    raw = (raw && typeof raw === 'object') ? raw : {};
+    var rules = Array.isArray(raw.rules)
+      ? raw.rules.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 6).map(function (x) { return x.slice(0, 70); })
+      : [];
+    var spots = Array.isArray(raw.spots)
+      ? raw.spots.filter(function (s) { return s && typeof s === 'object' && typeof s.name === 'string' && s.name.trim(); }).slice(0, 5).map(function (s) {
+          return { cat: SPOT_ICONS[s.cat] ? s.cat : 'food', name: s.name.slice(0, 50), note: typeof s.note === 'string' ? s.note.slice(0, 100) : '' };
+        })
+      : [];
+    return {
+      name: str(raw.name, 60), welcome: str(raw.welcome, 140), photo: str(raw.photo, 500),
+      theme: THEME_KEYS.indexOf(raw.theme) >= 0 ? raw.theme : 'navy',
+      checkin: str(raw.checkin, 30), checkout: str(raw.checkout, 30), address: str(raw.address, 160),
+      accessMethod: ACCESS_KEYS.indexOf(raw.accessMethod) >= 0 ? raw.accessMethod : 'keypad', accessCode: str(raw.accessCode, 140),
+      wifiName: str(raw.wifiName, 60), wifiPass: str(raw.wifiPass, 60),
+      rules: rules, spots: spots,
+      hostName: str(raw.hostName, 50), hostPhone: str(raw.hostPhone, 30), hostWhatsapp: str(raw.hostWhatsapp, 30), hostKakao: str(raw.hostKakao, 40)
+    };
+  }
+
+  /* compact payload: short keys + array spots so links (and QR codes) stay small */
+  function packData(d) {
+    var o = { v: 1, l: state.lang };
+    var map = { n: 'name', w: 'welcome', p: 'photo', t: 'theme', ci: 'checkin', co: 'checkout', a: 'address', am: 'accessMethod', ac: 'accessCode', wn: 'wifiName', wp: 'wifiPass', hn: 'hostName', hp: 'hostPhone', hw: 'hostWhatsapp', hk: 'hostKakao' };
+    Object.keys(map).forEach(function (k) { if (d[map[k]]) o[k] = d[map[k]]; });
+    if (d.rules && d.rules.length) o.r = d.rules;
+    if (d.spots && d.spots.length) o.s = d.spots.filter(function (s) { return s && String(s.name || '').trim(); }).map(function (s) { return [s.cat, s.name, s.note || '']; });
+    return o;
+  }
+
+  function unpackData(o) {
+    if (!o || typeof o !== 'object') throw new Error('Bad payload');
+    var d = {
+      name: o.n, welcome: o.w, photo: o.p, theme: o.t, checkin: o.ci, checkout: o.co, address: o.a,
+      accessMethod: o.am, accessCode: o.ac, wifiName: o.wn, wifiPass: o.wp,
+      hostName: o.hn, hostPhone: o.hp, hostWhatsapp: o.hw, hostKakao: o.hk,
+      rules: Array.isArray(o.r) ? o.r : [],
+      spots: Array.isArray(o.s) ? o.s.map(function (x) { return { cat: x && x[0], name: x && x[1], note: (x && x[2]) || '' }; }) : []
+    };
+    return { data: normalize(d), lang: LANG_CODES.indexOf(o.l) >= 0 ? o.l : 'en' };
+  }
+
+  /* ---------- URL hash codec (#data=...) ---------- */
+  function b64url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64url(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    var pad = s.length % 4 ? new Array(4 - (s.length % 4) + 1).join('=') : '';
+    var bin = atob(s + pad);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function hasCompression() {
+    return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function';
+  }
+
+  /* Format: base64url( deflate-raw(UTF-8 JSON) ) with a leading "~" when compressed.
+     Falls back to plain base64url(UTF-8 JSON) on older browsers. */
+  async function encodePayload(obj) {
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    if (hasCompression()) {
+      try {
+        var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        var buf = new Uint8Array(await new Response(stream).arrayBuffer());
+        return '~' + b64url(buf);
+      } catch (e) { /* fall through to plain */ }
+    }
+    return b64url(bytes);
+  }
+
+  async function decodePayload(payload) {
+    var compressed = payload.charAt(0) === '~';
+    var raw = compressed ? payload.slice(1) : payload;
+    var bytes = unb64url(raw);
+    if (compressed) {
+      if (typeof DecompressionStream !== 'function') throw new Error('Decompression unsupported');
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    var obj = JSON.parse(new TextDecoder().decode(bytes));
+    return unpackData(obj);
+  }
+
+  function editorUrl() { return location.href.split('#')[0]; }
+
+  async function buildGuestUrl() {
+    var payload = await encodePayload(packData(state.data));
+    return editorUrl() + '#data=' + payload;
+  }
+
+  function getMapsUrl(address) {
+    var a = String(address || '').trim();
+    if (!a) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a);
+  }
+
+  /* ---------- clipboard ---------- */
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* try legacy fallback */ }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- toast / snackbar ---------- */
+  function toast(msg) {
+    var el = $('#toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 2600);
+  }
+  function showSnack(url, copied) {
+    var snack = $('#shareSnack');
+    $('#shareUrl').value = url;
+    $('#shareOpen').setAttribute('href', url);
+    $('#snackLabel').textContent = t(copied ? 'snack.copied' : 'snack.ready');
+    snack.hidden = false;
+    document.body.classList.add('has-snack');
+  }
+  function hideSnack() {
+    var snack = $('#shareSnack'); if (!snack) return;
+    snack.hidden = true;
+    document.body.classList.remove('has-snack');
+  }
+
+  /* ---------- theme ---------- */
+  function applyTheme() {
+    var th = THEMES[state.data.theme] || THEMES.navy;
+    var r = document.documentElement.style;
+    r.setProperty('--accent', th.accent);
+    r.setProperty('--accent-ink', th.accentInk);
+    r.setProperty('--accent-soft', th.accentSoft);
+    r.setProperty('--accent-line', th.accentLine);
+    r.setProperty('--tint', th.tint);
+    r.setProperty('--hero-from', th.heroFrom);
+    r.setProperty('--hero-to', th.heroTo);
+  }
+
+  /* ---------- i18n for static markup ---------- */
+  function applyI18n() {
+    document.documentElement.lang = state.lang;
+    if (!state.guest) document.title = t('doc.title');
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
+    $$('.lang-switch button').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === state.lang;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var sl = $('#stageLang'); if (sl) sl.textContent = LANG_NAMES[state.lang];
+  }
+
+  /* ---------- editor: form binding ---------- */
+  function fillForm() {
+    var d = state.data, f = $('#form');
+    FIELDS.forEach(function (k) {
+      var el = f.elements.namedItem(k);
+      if (el) el.value = d[k] != null ? d[k] : '';
+    });
+    renderThemes();
+  }
+
+  function renderThemes() {
+    var wrap = $('#themeList'); if (!wrap) return;
+    wrap.innerHTML = THEME_KEYS.map(function (k) {
+      var on = state.data.theme === k;
+      return '<button type="button" class="theme-card' + (on ? ' is-active' : '') + '" data-theme-key="' + k + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '">' +
+        '<span class="theme-prev" style="background:linear-gradient(145deg,' + THEMES[k].heroFrom + ',' + THEMES[k].heroTo + ')"></span>' +
+        '<span class="theme-name">' + esc(t('theme.' + k)) + '</span>' +
+        '<span class="theme-check">' + icon('check') + '</span></button>';
+    }).join('');
+  }
+
+  function renderRules() {
+    var list = $('#ruleList'); if (!list) return;
+    var rules = state.data.rules;
+    list.innerHTML = rules.map(function (r, i) {
+      return '<span class="rule-chip"><span>' + esc(r) + '</span><button type="button" class="chip-x" data-remove-rule="' + i + '" aria-label="' + esc(t('action.remove')) + '">' + icon('x') + '</button></span>';
+    }).join('');
+    var rc = $('#ruleCount'); if (rc) rc.textContent = rules.length + ' / 6';
+    var full = rules.length >= 6;
+    var add = $('#ruleAdd'), input = $('#ruleInput');
+    if (add) add.disabled = full;
+    if (input) input.disabled = full;
+  }
+
+  function renderSpots() {
+    var wrap = $('#spotList'); if (!wrap) return;
+    var spots = state.data.spots;
+    wrap.innerHTML = spots.map(function (s, i) {
+      var opts = CATS.map(function (c) {
+        return '<option value="' + c + '"' + (c === s.cat ? ' selected' : '') + '>' + esc(t('cat.' + c)) + '</option>';
+      }).join('');
+      return '<div class="spot-card">' +
+        '<div class="spot-top">' +
+          '<div class="spot-cat-wrap"><span class="spot-ic">' + icon(SPOT_ICONS[s.cat] || 'star') + '</span>' +
+            '<select class="spot-cat" data-spot-field="cat" data-index="' + i + '" aria-label="' + esc(t('f.spotCat')) + '">' + opts + '</select></div>' +
+          '<button type="button" class="icon-btn spot-remove" data-remove-spot="' + i + '" aria-label="' + esc(t('action.remove')) + '">' + icon('x') + '</button>' +
+        '</div>' +
+        '<input type="text" class="spot-name" data-spot-field="name" data-index="' + i + '" maxlength="50" placeholder="' + esc(t('f.spotNamePh')) + '" value="' + esc(s.name) + '" aria-label="' + esc(t('f.spotName')) + '" autocomplete="off">' +
+        '<input type="text" class="spot-note" data-spot-field="note" data-index="' + i + '" maxlength="100" placeholder="' + esc(t('f.spotNotePh')) + '" value="' + esc(s.note) + '" aria-label="' + esc(t('f.spotNote')) + '" autocomplete="off">' +
+      '</div>';
+    }).join('');
+    var sc = $('#spotCount'); if (sc) sc.textContent = spots.length + ' / 5';
+    var add = $('#spotAdd'); if (add) add.disabled = spots.length >= 5;
+  }
+
+  /* ---------- editor actions ---------- */
+  function onThemeClick(e) {
+    var b = e.target.closest ? e.target.closest('[data-theme-key]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-theme-key');
+    if (state.data.theme === k) return;
+    state.data.theme = k; state.pristine = false;
+    renderThemes(); saveState(); renderPreview();
+  }
+
+  function onFormChange(e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    var spotField = el.getAttribute('data-spot-field');
+    if (spotField) {
+      var i = parseInt(el.getAttribute('data-index'), 10);
+      var s = state.data.spots[i];
+      if (!s) return;
+      s[spotField] = el.value;
+      if (spotField === 'cat') {
+        var ic = el.closest('.spot-cat-wrap').querySelector('.spot-ic');
+        if (ic) ic.innerHTML = icon(SPOT_ICONS[s.cat] || 'star');
+      }
+      state.pristine = false; saveState(); renderGuest();
+      return;
+    }
+    var k = el.name;
+    if (k && FIELDS.indexOf(k) >= 0) {
+      state.data[k] = el.value;
+      state.pristine = false;
+      saveState(); renderPreview();
+    }
+  }
+
+  function addRule() {
+    var input = $('#ruleInput'); if (!input) return;
+    var val = input.value.trim();
+    if (state.data.rules.length >= 6) { toast(t('toast.ruleLimit')); return; }
+    if (!val) { input.focus(); return; }
+    state.data.rules.push(val.slice(0, 70));
+    input.value = ''; state.pristine = false;
+    renderRules(); saveState(); renderGuest(); input.focus();
+  }
+
+  function addSpot() {
+    if (state.data.spots.length >= 5) { toast(t('toast.spotLimit')); return; }
+    state.data.spots.push({ cat: 'food', name: '', note: '' });
+    state.pristine = false;
+    renderSpots(); saveState();
+    var names = $$('#spotList .spot-name');
+    if (names.length) names[names.length - 1].focus();
+  }
+
+  function onReset() {
+    state.data = clone(SAMPLE[state.lang]);
+    state.pristine = true;
+    applyI18n(); fillForm(); renderRules(); renderSpots(); renderPreview(); saveState();
+    hideSnack();
+    toast(t('toast.sampleRestored'));
+  }
+
+  function setLang(lang) {
+    if (LANG_CODES.indexOf(lang) < 0 || lang === state.lang) return;
+    state.lang = lang;
+    if (state.pristine) state.data = clone(SAMPLE[lang]);
+    applyI18n(); fillForm(); renderRules(); renderSpots(); renderPreview(); saveState();
+    hideSnack();
+  }
+
+  /* ---------- guest card renderer ---------- */
+  function renderGuestHTML(chrome) {
+    var d = state.data;
+    var initial = (String(d.name || 'S').trim().charAt(0) || 'S').toUpperCase();
+    var photo = /^https?:\/\//i.test(String(d.photo || '').trim()) ? String(d.photo).trim() : '';
+    var mapsUrl = getMapsUrl(d.address);
+    var rules = (d.rules || []).filter(function (r) { return r && String(r).trim(); });
+    var spots = (d.spots || []).filter(function (s) { return s && String(s.name || '').trim(); });
+    var hasPhone = !!(d.hostPhone || '').trim();
+    var hasWa = !!(d.hostWhatsapp || '').trim();
+    var hasKakao = !!(d.hostKakao || '').trim();
+    var hostBits = hasPhone || hasWa || hasKakao || !!(d.hostName || '').trim();
+    var telHref = hasPhone ? 'tel:' + d.hostPhone.replace(/[^\d+]/g, '') : '';
+    var waDigits = hasWa ? d.hostWhatsapp.replace(/\D/g, '') : '';
+    var hasWifi = !!(d.wifiName || '').trim() || !!(d.wifiPass || '').trim();
+
+    var hero =
+      '<header class="gc-hero ' + (photo ? 'has-photo' : 'no-photo') + '">' +
+        (photo ? '<img class="gc-hero-img" src="' + esc(photo) + '" alt="" onerror="this.closest(\'.gc-hero\').classList.remove(\'has-photo\');this.closest(\'.gc-hero\').classList.add(\'no-photo\');this.remove()">' : '') +
+        '<div class="gc-hero-shade"></div>' +
+        '<div class="gc-mono" aria-hidden="true">' + esc(initial) + '</div>' +
+        '<div class="gc-hero-top">' +
+          (chrome ? '<div class="gc-status"><span>9:41</span><span class="gc-status-ic">' + STATUS_ICONS + '</span></div>' : '') +
+          '<span class="gc-badge"><i class="gc-badge-dot"></i>' + esc(t('gc.badge')) + '</span>' +
+        '</div>' +
+        '<div class="gc-hero-text">' +
+          '<h1>' + esc(d.name || t('gc.untitled')) + '</h1>' +
+          (String(d.welcome || '').trim() ? '<p>' + esc(d.welcome) + '</p>' : '') +
+        '</div>' +
+      '</header>';
+
+    var body = [];
+
+    if ((d.checkin || '').trim() || (d.checkout || '').trim()) {
+      body.push(
+        '<section class="gc-times">' +
+          '<div class="gc-time"><span class="gc-time-ic">' + icon('clock') + '</span><div><span class="gc-k">' + esc(t('gc.checkin')) + '</span><strong>' + esc(d.checkin || '—') + '</strong></div></div>' +
+          '<div class="gc-time"><span class="gc-time-ic">' + icon('clock') + '</span><div><span class="gc-k">' + esc(t('gc.checkout')) + '</span><strong>' + esc(d.checkout || '—') + '</strong></div></div>' +
+        '</section>'
+      );
+    }
+
+    if ((d.accessCode || '').trim()) {
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-block-head"><span class="gc-ic">' + icon('key') + '</span><h2>' + esc(t('gc.access')) + '</h2></div>' +
+          '<div class="gc-method">' + esc(t('acc.' + d.accessMethod)) + '</div>' +
+          '<button type="button" class="gc-code copyable" data-copy="' + esc(d.accessCode) + '">' +
+            '<span class="gc-code-text">' + esc(d.accessCode) + '</span>' +
+            '<span class="gc-copy-chip">' + icon('copy') + '<span data-label>' + esc(t('gc.tapCopy')) + '</span></span>' +
+          '</button>' +
+        '</section>'
+      );
+    }
+
+    if (hasWifi) {
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-block-head"><span class="gc-ic">' + icon('wifi') + '</span><h2>Wi-Fi</h2></div>' +
+          '<div class="gc-kv">' +
+            ((d.wifiName || '').trim() ? '<div class="gc-kv-row"><span class="gc-k">' + esc(t('gc.network')) + '</span><span class="gc-v mono">' + esc(d.wifiName) + '</span><button type="button" class="gc-iconbtn copyable" data-copy="' + esc(d.wifiName) + '" aria-label="' + esc(t('gc.network')) + '">' + icon('copy') + '</button></div>' : '') +
+            ((d.wifiPass || '').trim() ? '<div class="gc-kv-row"><span class="gc-k">' + esc(t('gc.password')) + '</span><span class="gc-v mono">' + esc(d.wifiPass) + '</span><button type="button" class="gc-iconbtn copyable" data-copy="' + esc(d.wifiPass) + '" aria-label="' + esc(t('gc.password')) + '">' + icon('copy') + '</button></div>' : '') +
+          '</div>' +
+          ((d.wifiPass || '').trim() ? '<button type="button" class="gc-btn gc-btn-primary copyable" data-copy="' + esc(d.wifiPass) + '">' + icon('copy') + '<span data-label>' + esc(t('gc.copyWifi')) + '</span></button>' : '') +
+        '</section>'
+      );
+    }
+
+    if ((d.address || '').trim()) {
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-block-head"><span class="gc-ic">' + icon('pin') + '</span><h2>' + esc(t('gc.address')) + '</h2></div>' +
+          '<p class="gc-address">' + esc(d.address) + '</p>' +
+          (mapsUrl ? '<a class="gc-btn gc-btn-soft" href="' + esc(mapsUrl) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(t('gc.openMaps')) + '</span>' + icon('external') + '</a>' : '') +
+        '</section>'
+      );
+    }
+
+    if (rules.length) {
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-block-head"><span class="gc-ic">' + icon('list') + '</span><h2>' + esc(t('gc.rules')) + '</h2></div>' +
+          '<div class="gc-rules">' + rules.map(function (r) { return '<span class="gc-rule">' + esc(r) + '</span>'; }).join('') + '</div>' +
+        '</section>'
+      );
+    }
+
+    if (spots.length) {
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-block-head"><span class="gc-ic">' + icon('star') + '</span><h2>' + esc(t('gc.spots')) + '</h2></div>' +
+          '<ul class="gc-spots">' + spots.map(function (s) {
+            return '<li><span class="gc-spot-ic">' + icon(SPOT_ICONS[s.cat] || 'star') + '</span><div>' +
+              '<span class="gc-spot-cat">' + esc(t('cat.' + (SPOT_ICONS[s.cat] ? s.cat : 'food'))) + '</span>' +
+              '<strong>' + esc(s.name) + '</strong>' +
+              (String(s.note || '').trim() ? '<p>' + esc(s.note) + '</p>' : '') +
+            '</div></li>';
+          }).join('') + '</ul>' +
+        '</section>'
+      );
+    }
+
+    if (hostBits) {
+      var actions = '';
+      if (hasPhone) actions += '<a class="gc-btn gc-btn-call" href="' + esc(telHref) + '">' + icon('phone') + '<span>' + esc(t('gc.call')) + '</span></a>';
+      if (hasWa && waDigits) actions += '<a class="gc-btn gc-btn-wa" href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener">' + icon('message') + '<span>WhatsApp</span></a>';
+      if (hasKakao) actions += '<button type="button" class="gc-btn gc-btn-kakao copyable" data-copy="' + esc(d.hostKakao) + '">' + icon('chat') + '<span data-label>KakaoTalk</span></button>';
+      body.push(
+        '<section class="gc-block">' +
+          '<div class="gc-host-head"><span class="gc-avatar">' + esc(initial) + '</span><div><span class="gc-k">' + esc(t('gc.host')) + '</span><strong>' + esc(d.hostName || t('gc.host')) + '</strong></div></div>' +
+          (actions ? '<div class="gc-actions">' + actions + '</div>' : '') +
+          (hasPhone ? '<div class="gc-host-phone mono">' + esc(d.hostPhone) + '</div>' : '') +
+        '</section>'
+      );
+    }
+
+    var footer =
+      '<footer class="gc-footer">' +
+        (hostBits ? '<p>' + esc(t('gc.footerHelp')) + '</p>' : '') +
+        '<a class="gc-credit" href="' + esc(editorUrl()) + '"' + (chrome ? ' target="_blank" rel="noopener"' : '') + '><span class="gc-credit-mark">' + icon('logo', 'ic-logo') + '</span>Made with StayCard</a>' +
+      '</footer>';
+
+    return '<article class="guest-card">' + hero + '<div class="gc-body">' + body.join('') + footer + '</div></article>';
+  }
+
+  function renderGuest() {
+    if (state.guest) {
+      var host = $('#guestCardHost');
+      if (host) host.innerHTML = renderGuestHTML(false);
+      return;
+    }
+    var card = $('#phoneCard'), scroller = $('#phoneScroll');
+    if (!card) return;
+    var top = scroller ? scroller.scrollTop : 0;
+    card.innerHTML = renderGuestHTML(true);
+    if (scroller) scroller.scrollTop = top;
+  }
+
+  function updateMapPreview() {
+    var url = getMapsUrl(state.data.address);
+    var a = $('#mapLink'), empty = $('#mapEmpty');
+    if (!a || !empty) return;
+    if (url) { a.href = url; a.textContent = url; a.hidden = false; empty.hidden = true; }
+    else { a.hidden = true; a.removeAttribute('href'); a.textContent = ''; empty.hidden = false; }
+  }
+
+  function renderPreview() {
+    applyTheme();
+    renderGuest();
+    updateMapPreview();
+  }
+
+  /* ---------- guest-mode interactions ---------- */
+  function flashCopied(el) {
+    el.classList.add('is-copied');
+    var lbl = el.querySelector('[data-label]');
+    if (lbl) {
+      if (lbl._orig == null) lbl._orig = lbl.textContent;
+      lbl.textContent = t('gc.copied');
+    } else {
+      if (el._orig == null) el._orig = el.innerHTML;
+      el.innerHTML = icon('check');
+    }
+    if (el._timer) clearTimeout(el._timer);
+    el._timer = setTimeout(function () {
+      el.classList.remove('is-copied');
+      if (lbl) lbl.textContent = lbl._orig;
+      else if (el._orig != null) el.innerHTML = el._orig;
+      el._orig = null;
+    }, 1600);
+  }
+
+  async function onCopyClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+    if (!el) return;
+    if (el.tagName === 'A') e.preventDefault();
+    var ok = await copyText(el.getAttribute('data-copy'));
+    if (ok) {
+      flashCopied(el);
+      if (state.guest) toast(t('toast.copied'));
+    } else {
+      toast(t('toast.copyFailed'));
+    }
+  }
+
+  /* ---------- share / message / print ---------- */
+  async function onShare() {
+    try {
+      var url = await buildGuestUrl();
+      var ok = await copyText(url);
+      showSnack(url, ok);
+    } catch (err) {
+      console.error(err);
+      toast(t('toast.copyFailed'));
+    }
+  }
+
+  function buildMessage(url) {
+    var d = state.data, m = MSG[state.lang] || MSG.en;
+    var lines = [];
+    lines.push(m.head.replace('{property}', String(d.name || '').trim() || 'StayCard'));
+    lines.push('');
+    lines.push(m.intro);
+    lines.push(url);
+    lines.push('');
+    var kv = [];
+    if ((d.checkin || '').trim()) kv.push(m.checkin + ': ' + d.checkin);
+    if ((d.checkout || '').trim()) kv.push(m.checkout + ': ' + d.checkout);
+    if ((d.address || '').trim()) kv.push(m.address + ': ' + d.address);
+    if ((d.wifiName || '').trim() || (d.wifiPass || '').trim()) kv.push('Wi-Fi: ' + [d.wifiName, d.wifiPass].filter(function (x) { return String(x || '').trim(); }).join(' / '));
+    if ((d.accessCode || '').trim()) kv.push(m.door + ': ' + d.accessCode);
+    if (kv.length) { lines = lines.concat(kv); lines.push(''); }
+    lines.push(m.outro);
+    lines.push('— ' + (String(d.hostName || '').trim() || m.hostFallback));
+    return lines.join('\n');
+  }
+
+  async function onMessage() {
+    try {
+      var url = await buildGuestUrl();
+      var ok = await copyText(buildMessage(url));
+      toast(t(ok ? 'toast.messageCopied' : 'toast.copyFailed'));
+    } catch (err) {
+      console.error(err);
+      toast(t('toast.copyFailed'));
+    }
+  }
+
+  /* Pure-SVG QR from the embedded MIT-licensed qrcode-generator (version 1.4.4). */
+  function buildQR(text) {
+    try {
+      if (typeof qrcode !== 'function') return null;
+      var qr = qrcode(0, 'L');
+      qr.addData(text, 'Byte');
+      qr.make();
+      var n = qr.getModuleCount(), q = 4, size = n + q * 2, d = '';
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          if (qr.isDark(r, c)) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+        }
+      }
+      return {
+        modules: n,
+        svg: '<svg class="qr-svg" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code" shape-rendering="crispEdges">' +
+          '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d + '" fill="#0E1A16"/></svg>'
+      };
+    } catch (err) {
+      console.warn('QR generation failed:', err && err.message);
+      return null;
+    }
+  }
+
+  function buildPosterHTML(url, qr) {
+    var d = state.data;
+    var hasWifi = (d.wifiName || '').trim() || (d.wifiPass || '').trim();
+    var hasHost = (d.hostName || '').trim() || (d.hostPhone || '').trim();
+    var cells = [];
+    if ((d.checkin || '').trim() || (d.checkout || '').trim()) {
+      cells.push('<div class="poster-cell"><span class="pk">' + esc(t('poster.checkin')) + '</span><strong>' + esc(d.checkin || '—') + '</strong></div>');
+      cells.push('<div class="poster-cell"><span class="pk">' + esc(t('poster.checkout')) + '</span><strong>' + esc(d.checkout || '—') + '</strong></div>');
+    }
+    if (hasWifi) {
+      cells.push('<div class="poster-cell poster-wide poster-wifi"><span class="pk">Wi-Fi</span><div class="poster-pair">' +
+        ((d.wifiName || '').trim() ? '<strong class="mono">' + esc(d.wifiName) + '</strong>' : '') +
+        ((d.wifiPass || '').trim() ? '<span class="poster-pass mono">' + esc(d.wifiPass) + '</span>' : '') +
+        '</div></div>');
+    }
+    if ((d.address || '').trim()) {
+      cells.push('<div class="poster-cell poster-wide"><span class="pk">' + esc(t('poster.address')) + '</span><strong>' + esc(d.address) + '</strong></div>');
+    }
+    if (hasHost) {
+      cells.push('<div class="poster-cell poster-wide"><span class="pk">' + esc(t('poster.host')) + '</span><strong>' + esc(d.hostName || t('poster.host')) + '</strong>' +
+        ((d.hostPhone || '').trim() ? '<span class="mono">' + esc(d.hostPhone) + '</span>' : '') + '</div>');
+    }
+    return '<div class="poster-sheet">' +
+      '<div class="poster-top"><span class="poster-brand"><span class="poster-logo">' + icon('logo', 'ic-logo') + '</span>StayCard</span>' +
+        '<span class="poster-tag">' + esc(t('poster.badge')) + '</span></div>' +
+      '<div class="poster-hero"><h1>' + esc(d.name || t('gc.untitled')) + '</h1>' + (String(d.welcome || '').trim() ? '<p>' + esc(d.welcome) + '</p>' : '') + '</div>' +
+      '<div class="poster-qr-wrap"><div class="poster-qr">' + (qr ? qr.svg : '<div class="poster-qr-fail">' + esc(t('poster.qrFail')) + '</div>') + '</div>' +
+        '<p class="poster-scan">' + esc(t('poster.scan')) + '</p>' + (qr ? '' : '<p class="poster-url">' + esc(url) + '</p>') + '</div>' +
+      '<div class="poster-grid">' + cells.join('') + '</div>' +
+      '<div class="poster-foot"><div><strong>' + esc(t('poster.needHelp')) + '</strong> ' + esc(t('poster.help')) + '</div>' +
+        '<div class="poster-credit">Made with StayCard · ' + esc(t('poster.credit')) + '</div></div>' +
+    '</div>';
+  }
+
+  function fitPoster() {
+    var stage = $('#posterStage'); if (!stage) return;
+    var body = stage.parentElement;
+    var availW = Math.max(220, (body ? body.clientWidth : 600) - 36);
+    var availH = Math.max(280, window.innerHeight - 250);
+    var pw = 210 / 25.4 * 96, ph = 297 / 25.4 * 96;
+    var s = Math.max(0.22, Math.min(availW / pw, availH / ph, 0.78));
+    stage.style.width = Math.round(pw * s) + 'px';
+    stage.style.height = Math.round(ph * s) + 'px';
+    stage.style.setProperty('--pscale', String(s));
+    fitPosterSheet();
+  }
+
+  /* Shrink the QR a little when a long name / welcome / address pushes the poster content down,
+     so the A4 sheet never clips the info grid. */
+  function fitPosterSheet() {
+    var preview = $('#posterPreview .poster-sheet');
+    if (!preview) return;
+    var mm = 96 / 25.4;
+    var sizes = [114, 108, 102, 96, 90, 84, 78, 72, 66];
+    var chosen = sizes[0];
+    for (var i = 0; i < sizes.length; i++) {
+      preview.style.setProperty('--qr-size', sizes[i] + 'mm');
+      var sr = preview.getBoundingClientRect();
+      var scale = sr.width / (210 * mm) || 1;
+      var scan = preview.querySelector('.poster-scan').getBoundingClientRect();
+      var grid = preview.querySelector('.poster-grid').getBoundingClientRect();
+      var foot = preview.querySelector('.poster-foot').getBoundingClientRect();
+      chosen = sizes[i];
+      if (grid.top - scan.bottom >= 4 * mm * scale && foot.bottom <= sr.bottom - 12.5 * mm * scale) break;
+    }
+    var ps = $('#printSheet .poster-sheet');
+    if (ps) ps.style.setProperty('--qr-size', chosen + 'mm');
+  }
+
+  function openModal() {
+    var m = $('#printModal'); if (!m) return;
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    requestAnimationFrame(fitPoster);
+    setTimeout(fitPoster, 80);
+  }
+  function closeModal() {
+    var m = $('#printModal'); if (!m) return;
+    m.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+
+  async function onPrint() {
+    try {
+      var url = await buildGuestUrl();
+      var qr = buildQR(url);
+      if (!qr) toast(t('toast.qrTooLong'));
+      var html = buildPosterHTML(url, qr);
+      $('#posterPreview').innerHTML = html;
+      $('#printSheet').innerHTML = html;
+      openModal();
+    } catch (err) {
+      console.error(err);
+      toast(t('toast.copyFailed'));
+    }
+  }
+
+  /* ---------- language switch ---------- */
+  function onLangClick(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-lang]') : null;
+    if (!b) return;
+    setLang(b.getAttribute('data-lang'));
+  }
+
+  /* ---------- mobile tabs ---------- */
+  function setTab(tab) {
+    document.body.setAttribute('data-tab', tab);
+    $$('.tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (tab === 'preview') window.scrollTo(0, 0);
+  }
+
+  /* ---------- persistence ---------- */
+  function saveState() {
+    if ($('#shareSnack') && !$('#shareSnack').hidden) hideSnack();  // the link on screen goes stale once data changes
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ d: state.data, lang: state.lang, pristine: state.pristine })); } catch (e) { /* storage may be blocked */ }
+  }
+  function loadStored() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- guest mode ---------- */
+  function enterGuest(parsed) {
+    state.guest = true;
+    state.lang = parsed.lang;
+    state.data = parsed.data;
+    state.pristine = false;
+    document.body.classList.add('guest-mode');
+    var app = $('#app'); if (app) app.hidden = true;
+    var root = $('#guestRoot'); if (root) root.hidden = false;
+    document.documentElement.lang = state.lang;
+    document.title = (state.data.name || 'StayCard') + ' · StayCard';
+    applyTheme();
+    renderGuest();
+    document.addEventListener('click', onCopyClick);
+    window.scrollTo(0, 0);
+  }
+
+  async function enterGuestFromHash() {
+    var m = (location.hash || '').match(/^#(?:data|card)=(.+)$/);
+    if (!m) return false;
+    try {
+      var parsed = await decodePayload(m[1]);
+      enterGuest(parsed);
+      return true;
+    } catch (err) {
+      console.warn('Invalid guest link:', err);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+      toast(t('toast.linkInvalid'));
+      return false;
+    }
+  }
+
+  /* ---------- events ---------- */
+  function bindEvents() {
+    $('#btnShare').addEventListener('click', onShare);
+    $('#btnShareM').addEventListener('click', onShare);
+    $('#btnMessage').addEventListener('click', onMessage);
+    $('#btnMsgM').addEventListener('click', onMessage);
+    $('#btnPrint').addEventListener('click', onPrint);
+    $('#btnQrM').addEventListener('click', onPrint);
+    $('#btnReset').addEventListener('click', onReset);
+
+    $('.lang-switch').addEventListener('click', onLangClick);
+    $('#themeList').addEventListener('click', onThemeClick);
+    $('#form').addEventListener('input', onFormChange);
+    $('#form').addEventListener('change', onFormChange);
+
+    $('#ruleAdd').addEventListener('click', addRule);
+    $('#ruleInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addRule(); } });
+    $('#ruleList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-remove-rule]'); if (!b) return;
+      state.data.rules.splice(parseInt(b.getAttribute('data-remove-rule'), 10), 1);
+      state.pristine = false;
+      renderRules(); saveState(); renderGuest();
+    });
+
+    $('#spotAdd').addEventListener('click', addSpot);
+    $('#spotList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-remove-spot]'); if (!b) return;
+      state.data.spots.splice(parseInt(b.getAttribute('data-remove-spot'), 10), 1);
+      state.pristine = false;
+      renderSpots(); saveState(); renderGuest();
+    });
+
+    document.addEventListener('click', onCopyClick);
+
+    $('#shareCopy').addEventListener('click', async function () {
+      var ok = await copyText($('#shareUrl').value);
+      $('#snackLabel').textContent = t(ok ? 'snack.copied' : 'toast.copyFailed');
+    });
+    $('#shareClose').addEventListener('click', hideSnack);
+    $('#shareUrl').addEventListener('focus', function (e) { e.target.select(); });
+
+    $$('[data-close-modal]').forEach(function (el) { el.addEventListener('click', closeModal); });
+    $('#btnDoPrint').addEventListener('click', function () { window.print(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#printModal').hidden) closeModal(); });
+
+    $$('.tabs button').forEach(function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+    window.addEventListener('resize', function () { if (!$('#printModal').hidden) fitPoster(); });
+    window.addEventListener('hashchange', function () { location.reload(); });
+  }
+
+  /* ---------- boot ---------- */
+  async function init() {
+    var stored = loadStored();
+    var nav = String(navigator.language || 'en').toLowerCase();
+    var auto = nav.indexOf('ko') === 0 ? 'ko' : (nav.indexOf('ja') === 0 ? 'ja' : 'en');
+    state.lang = (stored && LANG_CODES.indexOf(stored.lang) >= 0) ? stored.lang : auto;
+
+    if (await enterGuestFromHash()) return;
+
+    var useStored = !!(stored && stored.pristine === false && stored.d);
+    if (useStored) {
+      state.data = normalize(stored.d);
+      state.pristine = false;
+    } else {
+      state.data = clone(SAMPLE[state.lang]);
+      state.pristine = true;
+    }
+    applyI18n();
+    fillForm();
+    renderRules();
+    renderSpots();
+    renderPreview();
+    bindEvents();
+    setTab('edit');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+})();
+</script>
+</body>
+</html>
